@@ -4,7 +4,7 @@ lazy val root = project
   .in(file("."))
   .settings(
     name := "Crownfall",
-    version := "v0.5.0",
+    version := "0.5.0",
 
     scalaVersion := scala3Version,
 
@@ -13,13 +13,24 @@ lazy val root = project
     libraryDependencies += "org.scalactic" %% "scalactic" % "3.2.20",
     libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.20" % "test",
     libraryDependencies += "com.tngtech.archunit" % "archunit" % "1.5.1" % Test,
+    libraryDependencies += "org.scalafx" %% "scalafx" % "23.0.1-R34",
 
-    // Einstiegspunkt des Spiels
+    // Game entry point
     Compile / mainClass := Some("crownfall.hello"),
 
-    // Name der ausführbaren JAR-Datei
+    // Name of the executable JAR file
     assembly / assemblyJarName := "crownfall.jar",
 
-    // Einstiegspunkt für die JAR-Datei
-    assembly / mainClass := Some("crownfall.hello")
+    // Entry point for the JAR file
+    assembly / mainClass := Some("crownfall.hello"),
+
+    // exclude module-info.class
+    assembly / assemblyMergeStrategy := {
+      case "module-info.class"                     => MergeStrategy.discard
+      case x if x.endsWith("/module-info.class")   => MergeStrategy.discard
+      case PathList("META-INF", "substrate", _*)  => MergeStrategy.discard
+      case x =>
+          val oldStrategy = (assembly / assemblyMergeStrategy).value
+          oldStrategy(x)
+  }
   )
