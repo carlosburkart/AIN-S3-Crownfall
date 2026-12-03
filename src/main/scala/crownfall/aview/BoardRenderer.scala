@@ -1,4 +1,4 @@
-package crownfall.aview.tui
+package crownfall.aview
 
 import crownfall.model.*
 
