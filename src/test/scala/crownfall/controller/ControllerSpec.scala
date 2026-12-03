@@ -46,7 +46,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
     }
 
     "notify observers after a valid move" in {
-      val observer = CountingObserver()
+      val observer = CountingObserver[Event]()
       val troop = Troop.create(1, Side.One, TroopKind.Knight)
       val start = Position(0, 1)
       val target = Position(0, 2)
@@ -58,7 +58,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
     }
 
     "not notify observers after an invalid move" in {
-      val observer = CountingObserver()
+      val observer = CountingObserver[Event]()
       val troop = Troop.create(1, Side.One, TroopKind.Knight)
       val start = Position(0, 1)
       val target = Position(-1, 1)

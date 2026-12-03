@@ -3,7 +3,7 @@ package crownfall.controller
 import crownfall.model.*
 import crownfall.util.Observable
 
-class Controller(initialBoard: Board, strategy: DamageStrategy = RatioDamage) extends Observable:
+class Controller(initialBoard: Board, strategy: DamageStrategy = RatioDamage) extends Observable[Event]:
 
   private var current: Board = initialBoard
 
@@ -25,7 +25,7 @@ class Controller(initialBoard: Board, strategy: DamageStrategy = RatioDamage) ex
   def undo(): Result[Board] =
     undoManager.undoStep() match
       case Some(_) =>
-        notifyObservers()
+        notifyObservers(Event.BoardChanged)
         Ok(current)
       case None    =>
         Err(GameError.NothingToUndo)
@@ -33,12 +33,14 @@ class Controller(initialBoard: Board, strategy: DamageStrategy = RatioDamage) ex
   def redo(): Result[Board] =
     undoManager.redoStep() match
       case Some(_) =>
-        notifyObservers()
+        notifyObservers(Event.BoardChanged)
         Ok(current)
       case None    =>
         Err(GameError.NothingToRedo)
 
   def history: List[String] = undoManager.history.map(command => command.description)
+  
+  def quit(): Unit = notifyObservers(Event.Quit)
 
   private[controller] def snapshot: Snapshot = Snapshot(current, currentState)
 
@@ -60,7 +62,7 @@ class Controller(initialBoard: Board, strategy: DamageStrategy = RatioDamage) ex
             val before = snapshot
             val after = Snapshot(newBoard, currentState.next(newBoard))
             undoManager.doStep(ActionCommand(this, before, after, side + description))
-            notifyObservers()
+            notifyObservers(Event.BoardChanged)
           case Err(_) =>
             ()
         result

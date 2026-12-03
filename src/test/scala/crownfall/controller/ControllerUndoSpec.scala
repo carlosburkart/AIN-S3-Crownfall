@@ -74,7 +74,7 @@ class ControllerUndoSpec extends AnyWordSpec with Matchers:
     }
 
     "notify observers after undo and redo" in {
-      val observer = CountingObserver()
+      val observer = CountingObserver[Event]()
       val controller = Controller(startBoard)
       controller.move(knightPos, Position(0, 2))
       controller.add(observer)
@@ -84,7 +84,7 @@ class ControllerUndoSpec extends AnyWordSpec with Matchers:
     }
 
     "not notify observers if there is nothing to undo or redo" in {
-      val observer = CountingObserver()
+      val observer = CountingObserver[Event]()
       val controller = Controller(startBoard)
       controller.add(observer)
       controller.undo()

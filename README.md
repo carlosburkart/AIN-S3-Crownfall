@@ -6,6 +6,7 @@
 [![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Fcarlosburkart%2FAIN-S3-Crownfall%2Fmain)](https://dashboard.stryker-mutator.io/reports/github.com/carlosburkart/AIN-S3-Crownfall/main)
 
 A turn-based strategy game for two players, written in Scala 3 for the Software Engineering course at HTWG Konstanz.
+It can be played in a graphical window and in the console at the same time.
 
 ## Game Idea
 
@@ -34,6 +35,8 @@ cd AIN-S3-Crownfall
 sbt run
 ```
 
+This opens the game window and keeps the console active. Both can be used at the same time.
+
 ### Download and Run
 
 Crownfall can also be started without installing sbt.
@@ -50,6 +53,9 @@ java -jar crownfall.jar
 ```
 
 The JAR contains the application and its required Scala dependencies.
+
+> **Note:** The JAR also bundles JavaFX for the GUI, but only for the operating system it was built on.
+> The release JAR is built on Linux. On Windows or macOS, start the game with `sbt run` or build the JAR locally (see [Build Executable JAR](#build-executable-jar)).
 
 ## How to Play
 
@@ -75,6 +81,7 @@ The JAR contains the application and its required Scala dependencies.
 | `.` | Empty field |
 
 Uppercase letters (blue) belong to side One, lowercase letters (red) to side Two.
+The game window shows the same board with the same colors.
 
 ### Troop Stats
 
@@ -84,7 +91,20 @@ Uppercase letters (blue) belong to side One, lowercase letters (red) to side Two
 | Archer | 6 | 6 | 2 | 3 | 1 |
 | Mage | 4 | 8 | 1 | 2 | 1 |
 
-### Commands
+### Playing in the Window
+
+| Action | How |
+|---|---|
+| Select a troop | Click it (the field gets a golden frame) |
+| Move | Select a troop, then click an empty field |
+| Attack | Select a troop, then click an enemy troop |
+| Switch selection | Click another own troop |
+| Deselect | Click the selected troop again |
+| Undo / Redo / Quit | Buttons at the top of the window |
+
+The sidebar shows whose turn it is. The status line at the bottom shows errors and the result of every attack.
+
+### Commands in the Console
 
 Fields are given like on a chess board: a letter for the column and a number for the row, e.g. `C2`.
 
@@ -100,6 +120,9 @@ Uppercase and lowercase letters are both accepted.
 | `history` | Lists all actions that can be undone |
 | `help` | Lists all commands |
 | `quit` | Ends the game |
+
+Every action in the console is shown in the window immediately, and the other way round.
+Quitting in one of them (`quit`, the Quit button or closing the window) ends both.
 
 ### Turns
 
@@ -134,8 +157,8 @@ If an attack is not allowed, the game shows the reason and you can try again.
 
 ### Winning
 
-The game ends as soon as one side has no troops left. The other side wins. 
-Afterwards, the last action can still be undone with `undo`.
+The game ends as soon as one side has no troops left. The other side wins.
+Afterwards, the last action can still be undone with `undo` or the Undo button.
 
 ## Current State
 
@@ -146,10 +169,11 @@ Afterwards, the last action can still be undone with `undo`.
 | Text user interface | Done |
 | Combat (melee and ranged) | Done |
 | Turns and win condition | Done |
- Undo, redo and history | Done |
+| Undo, redo and history | Done |
+| Graphical user interface (ScalaFX), playable together with the TUI | Done |
+| Pixel art tiles | Planned |
 | Terrain | Planned |
 | Buildings to train and upgrade troops | Planned |
-| Graphical user interface with pixel art tiles | Planned |
 
 ## Development
 
@@ -157,17 +181,24 @@ Afterwards, the last action can still be undone with `undo`.
 
 Crownfall uses a layered MVC architecture with the observer pattern.
 The model is immutable, and the layer rules are checked automatically by tests.
-Besides the observer pattern, the code uses Strategy, State, Template Method, 
-Chain of Responsibility and Command. Game actions return the own monad `Result`.
+Besides the observer pattern, the code uses Strategy, State, Template Method,
+Chain of Responsibility, Command and Humble Object. Game actions return the own monad `Result`.
+
+The text and the graphical user interface are two independent observers of the same controller.
+The controller sends events (`BoardChanged`, `Quit`), and each view reacts on its own.
 
 ```text
 src/main/scala/crownfall/
 ├── model/        Game data and rules (immutable)
 ├── controller/   Current game state, commands, notifies the views
-├── aview/tui/    Text user interface: rendering, input parsing, game loop
+├── aview/        Texts shared by both views (BoardRenderer)
+│   ├── tui/      Text user interface: rendering, input parsing, game loop
+│   └── gui/      Graphical user interface (ScalaFX): board, click handling
 ├── util/         Generic building blocks (observer pattern)
 └── Main.scala    Creates and connects all components
 ```
+
+The styles of the game window are defined in `src/main/resources/crownfall.css`.
 
 More information: [Architecture Documentation](docs/architecture.md)
 
@@ -187,6 +218,8 @@ The CI pipeline includes:
 - **Code coverage:** Coverage is reported to Coveralls.
 - **Static analysis:** Code quality is checked using SonarQube Cloud.
 - **Mutation testing:** Stryker4s is used on `main`.
+
+The drawing code of the window (`Gui`) is excluded from coverage and mutation testing. The click logic is extracted into `Selection` and fully covered by unit tests.
 
 SonarQube analysis and Coveralls reporting are executed only on Ubuntu to avoid duplicate reports.
 
@@ -213,6 +246,8 @@ Run it using:
 ```bash
 java -jar target/scala-3.9.0/crownfall.jar
 ```
+
+A locally built JAR contains JavaFX for your own operating system.
 
 ### Continuous Integration
 

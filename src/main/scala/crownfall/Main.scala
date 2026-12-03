@@ -2,7 +2,7 @@ package crownfall
 
 import crownfall.aview.tui.{ColorRenderer, Tui}
 import crownfall.aview.gui.Gui
-import crownfall.controller.Controller
+import crownfall.controller.{Controller, Event}
 import crownfall.model.*
 
 // $COVERAGE-OFF$
@@ -13,10 +13,12 @@ import crownfall.model.*
   println("---------------------")
   val controller = Controller(Board.initial, RatioDamage)
   val tui = Tui(controller, ColorRenderer())
+  val gui = Gui(controller)
   controller.add(tui)
-  tui.update()
+  controller.add(gui)
+  tui.update(Event.BoardChanged)
   val tuiThread = Thread(() => tui.run())
   tuiThread.setDaemon(true)
   tuiThread.start()
-  Gui(controller).main(Array())
+  gui.main(Array())
 // $COVERAGE-ON$

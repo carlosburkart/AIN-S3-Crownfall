@@ -1,12 +1,12 @@
 package crownfall.util
 
-trait Observer {
-  def update(): Unit
+trait Observer[E] {
+  def update(event: E): Unit
 }
 
-class Observable {
-  private var subscribers: Vector[Observer] = Vector()
-  def add(s: Observer): Unit = subscribers = subscribers :+ s
-  def remove(s: Observer): Unit = subscribers = subscribers.filterNot(o => o == s)
-  def notifyObservers(): Unit = subscribers.foreach(o => o.update())
+class Observable[E] {
+  private var subscribers: Vector[Observer[E]] = Vector()
+  def add(s: Observer[E]): Unit = subscribers = subscribers :+ s
+  def remove(s: Observer[E]): Unit = subscribers = subscribers.filterNot(o => o == s)
+  def notifyObservers(event: E): Unit = subscribers.foreach(o => o.update(event))
 }
