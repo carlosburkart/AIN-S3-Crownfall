@@ -1,5 +1,6 @@
 package crownfall.aview.tui
 
+import crownfall.aview.BoardRenderer
 import crownfall.model.*
 
 abstract class Renderer:

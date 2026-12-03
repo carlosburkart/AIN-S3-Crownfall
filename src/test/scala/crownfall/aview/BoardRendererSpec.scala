@@ -1,5 +1,6 @@
-package crownfall.aview.tui
+package crownfall.aview
 
+import crownfall.aview.BoardRenderer
 import crownfall.model.*
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
