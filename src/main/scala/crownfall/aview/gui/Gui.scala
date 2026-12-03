@@ -3,13 +3,13 @@ package crownfall.aview.gui
 import crownfall.controller.{Controller, Event, Input}
 import crownfall.util.Observer
 import crownfall.aview.tui.BoardRenderer
-import crownfall.model.{Board, Position, Side}
+import crownfall.model.*
 import scalafx.application.{JFXApp3, Platform}
 import scalafx.scene.Scene
-import scalafx.scene.layout.{BorderPane, GridPane}
-import scalafx.scene.control.Label
+import scalafx.scene.layout.{BorderPane, GridPane, HBox}
+import scalafx.scene.control.{Label, Button}
 import scalafx.scene.input.MouseEvent
-import scalafx.geometry.Pos
+import scalafx.geometry.{Pos, Insets}
 import scalafx.Includes.*
 
 // $COVERAGE-OFF$
@@ -17,15 +17,28 @@ class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
 
   private lazy val boardGrid = new GridPane()
   private lazy val sidebar = new Label()
+  private lazy val status = new Label()
   private var selection = Selection()
 
   override def start(): Unit =
     stage = new JFXApp3.PrimaryStage:
       title = "Crownfall"
-      scene = new Scene(640, 480):
+      scene = new Scene:
         root = new BorderPane:
           center = boardGrid
           right = sidebar
+          bottom = status
+          top = new HBox:
+            spacing = 8
+            padding = Insets(8)
+            children = Seq(
+              new Button("Undo"):
+                onAction.value = _ => execute(Input.Undo),
+              new Button("Redo"):
+                onAction.value = _ => execute(Input.Redo),
+              new Button("Quit"):
+                onAction.value = _ => controller.quit()
+            )
         stylesheets += getClass.getResource("/crownfall.css").toExternalForm
       onCloseRequest = _ => controller.quit()
     redraw()
@@ -71,9 +84,22 @@ class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
     action.foreach(execute)
     redraw()
 
-  private def execute(input: Input): Unit =
+  private def execute(input: Input): Unit = {
+    val before = controller.board
     input match
-      case Input.Move(from, to)   => controller.move(from, to)
-      case Input.Attack(from, to) => controller.attack(from, to)
+      case Input.Move(from, to) =>
+        showResult(controller.move(from, to), _ => s"Moved ${from.notation} to ${to.notation}")
+      case Input.Attack(from, to) =>
+        showResult(controller.attack(from, to), after => BoardRenderer.attackReport(before, after, from, to))
+      case Input.Undo =>
+        showResult(controller.undo(), _ => "Undone last action")
+      case Input.Redo =>
+        showResult(controller.redo(), _ => "Redone last action")
       case _                      => ()
+  }
+
+  private def showResult(result: Result[Board], onSuccess: Board => String): Unit =
+    status.text = result match
+      case Ok(board)  => onSuccess(board)
+      case Err(error) => BoardRenderer.errorMessage(error)
 // $COVERAGE-ON$
