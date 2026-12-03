@@ -3,10 +3,12 @@ package crownfall.aview.gui
 import crownfall.controller.{Controller, Event}
 import crownfall.util.Observer
 import crownfall.aview.tui.BoardRenderer
+import crownfall.model.{Board, Position}
 import scalafx.application.{JFXApp3, Platform}
 import scalafx.scene.Scene
 import scalafx.scene.layout.{BorderPane, GridPane}
 import scalafx.scene.control.Label
+import scalafx.geometry.Pos
 
 // $COVERAGE-OFF$
 class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
@@ -29,6 +31,29 @@ class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
       case Event.BoardChanged => Platform.runLater(redraw())
       case Event.Quit         => Platform.runLater(Platform.exit())
 
-  private def redraw(): Unit =
+  private def redraw(): Unit = {
     sidebar.text = BoardRenderer.stateInfo(controller.state)
+    drawBoard()
+  }
+
+  private def cell(board: Board, pos: Position): Label =
+    new Label:
+      text = board.troopAt(pos).map(BoardRenderer.symbol).getOrElse("")
+      prefWidth = 60
+      prefHeight = 60
+      alignment = Pos.Center
+      styleClass += "cell"
+      styleClass += (if (pos.col + pos.row) % 2 == 0 then "dark" else "light")
+
+  private def flipRow(board: Board, row: Int): Int =
+    (board.rows - 1) - row
+
+  private def drawBoard(): Unit =
+    val board = controller.board
+    boardGrid.children.clear()
+    for
+      row <- 0 until board.rows
+      col <- 0 until board.cols
+    do
+      boardGrid.add(cell(board, Position(col, row)), col, flipRow(board, row))
 // $COVERAGE-ON$
