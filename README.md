@@ -96,6 +96,7 @@ The game window shows the same board with the same colors.
 | Action | How |
 |---|---|
 | Select a troop | Click it (the field gets a golden frame) |
+| See possible actions | After selecting, reachable fields turn green and attackable enemies get a red frame |
 | Move | Select a troop, then click an empty field |
 | Attack | Select a troop, then click an enemy troop |
 | Switch selection | Click another own troop |

@@ -126,3 +126,43 @@ class BoardSpec extends AnyWordSpec with Matchers:
       ids.size should be(ids.toSet.size)
     }
   }
+
+  "asked for reachable fields" should {
+
+    "return all neighbors of a knight on an empty board" in {
+      val from = Position(3, 3)
+      val board = Board(8, 8, Map(from -> Troop.create(1, Side.One, TroopKind.Knight)))
+      board.reachableFields(from) should be(from.neighbors.toSet)
+    }
+
+    "leave out occupied fields" in {
+      val from = Position(3, 3)
+      val occupied = Position(3, 4)
+      val board = Board(8, 8, Map(
+        from -> Troop.create(1, Side.One, TroopKind.Knight),
+        occupied -> Troop.create(2, Side.One, TroopKind.Knight)
+      ))
+      board.reachableFields(from) should not contain occupied
+    }
+
+    "be empty when there is no troop" in {
+      Board(8, 8, Map()).reachableFields(Position(3, 3)) should be(Set.empty)
+    }
+  }
+
+  "asked for attackable fields" should {
+
+    "return only enemies within range" in {
+      val from = Position(3, 3)
+      val nearFoe = Position(3, 4)
+      val farFoe = Position(3, 7)
+      val friend = Position(2, 3)
+      val board = Board(8, 8, Map(
+        from -> Troop.create(1, Side.One, TroopKind.Knight),
+        nearFoe -> Troop.create(2, Side.Two, TroopKind.Knight),
+        farFoe -> Troop.create(3, Side.Two, TroopKind.Knight),
+        friend -> Troop.create(4, Side.One, TroopKind.Knight)
+      ))
+      board.attackableFields(from) should be(Set(nearFoe))
+    }
+  }

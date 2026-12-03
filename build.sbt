@@ -4,7 +4,7 @@ lazy val root = project
   .in(file("."))
   .settings(
     name := "Crownfall",
-    version := "0.6.0",
+    version := "0.6.1",
 
     scalaVersion := scala3Version,
 
