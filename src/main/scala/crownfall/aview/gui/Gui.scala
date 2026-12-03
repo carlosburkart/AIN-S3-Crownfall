@@ -1,8 +1,8 @@
 package crownfall.aview.gui
 
+import crownfall.aview.BoardRenderer
 import crownfall.controller.{Controller, Event, Input}
 import crownfall.util.Observer
-import crownfall.aview.tui.BoardRenderer
 import crownfall.model.*
 import scalafx.application.{JFXApp3, Platform}
 import scalafx.scene.Scene

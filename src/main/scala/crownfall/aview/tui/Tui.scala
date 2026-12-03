@@ -1,8 +1,10 @@
 package crownfall.aview.tui
 
-import crownfall.controller.{Input, Controller, Event}
+import crownfall.aview.BoardRenderer
+import crownfall.controller.{Controller, Event, Input}
 import crownfall.util.Observer
 import crownfall.model.*
+
 import scala.annotation.tailrec
 import scala.io.StdIn
 
