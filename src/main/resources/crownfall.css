@@ -1,0 +1,20 @@
+.cell {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.light {
+    -fx-background-color: #EBD9B4;
+}
+
+.dark {
+    -fx-background-color: #A97C50;
+}
+
+.side-one {
+    -fx-text-fill: #1E4E8C;
+}
+
+.side-two {
+    -fx-text-fill: #A3201B;
+}
