@@ -1,29 +1,32 @@
 package crownfall.aview.tui
 
-import crownfall.controller.Input
-import crownfall.controller.Controller
+import crownfall.controller.{Input, Controller, Event}
 import crownfall.util.Observer
 import crownfall.model.*
 import scala.annotation.tailrec
 import scala.io.StdIn
 
-class Tui(controller: Controller, renderer: Renderer = ColorRenderer()) extends Observer:
+class Tui(controller: Controller, renderer: Renderer = ColorRenderer()) extends Observer[Event]:
   // $COVERAGE-OFF$
-  def update(): Unit =
-    println()
-    println(renderer.render(controller.board))
-    println()
-    println(BoardRenderer.legend)
-    println(BoardRenderer.stateInfo(controller.state))
-    println()
+  def update(event: Event): Unit =
+    event match
+      case Event.BoardChanged =>
+        println()
+        println(renderer.render(controller.board))
+        println()
+        println(BoardRenderer.legend)
+        println(BoardRenderer.stateInfo(controller.state))
+        println()
+      case Event.Quit =>
+        println()
+        println("Thank you for playing the demo!")
+        println()
   // $COVERAGE-ON$
 
   def processInput(input: String): Boolean =
     InputParser.parseCommand(input) match
       case Some(Input.Quit) =>
-        println()
-        println("Thank you for playing the demo!")
-        println()
+        controller.quit()
         false
 
       case Some(Input.Move(from, to)) =>

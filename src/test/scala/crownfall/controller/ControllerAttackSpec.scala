@@ -63,7 +63,7 @@ class ControllerAttackSpec extends AnyWordSpec with Matchers:
     }
 
     "notify observers after a valid attack" in {
-      val observer = CountingObserver()
+      val observer = CountingObserver[Event]()
       val controller = Controller(board, FixedDamage(1))
       controller.add(observer)
       controller.attack(archerPos, enemyPos)
@@ -71,7 +71,7 @@ class ControllerAttackSpec extends AnyWordSpec with Matchers:
     }
 
     "not notify observers after an invalid attack" in {
-      val observer = CountingObserver()
+      val observer = CountingObserver[Event]()
       val controller = Controller(board, FixedDamage(1))
       controller.add(observer)
       controller.attack(archerPos, Position(5, 5))
