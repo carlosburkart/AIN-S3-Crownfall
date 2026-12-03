@@ -18,3 +18,8 @@
 .side-two {
     -fx-text-fill: #A3201B;
 }
+
+.selected {
+    -fx-border-color: #F2C94C;
+    -fx-border-width: 4px;
+}

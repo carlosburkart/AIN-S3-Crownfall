@@ -50,6 +50,7 @@ class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
       styleClass += (if (pos.col + pos.row) % 2 == 0 then "dark" else "light")
       board.troopAt(pos).foreach(troop =>
         styleClass += (if troop.owner == Side.One then "side-one" else "side-two"))
+      if selection.selected.contains(pos) then styleClass += "selected"
       onMouseClicked = (_: MouseEvent) => handleClick(pos)
 
   private def flipRow(board: Board, row: Int): Int =
