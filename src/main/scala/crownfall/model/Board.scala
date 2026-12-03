@@ -31,6 +31,21 @@ case class Board(cols: Int, rows: Int, troops: Map[Position, Troop]):
         yield
           if damagedTroop.isDefeated then copy(troops = troops - to)
           else copy(troops = troops + (to -> damagedTroop))
+          
+  def positions: Seq[Position] =
+    for 
+      col <- 0 until cols
+      row <- 0 until rows
+    yield Position(col, row)
+    
+  def reachableFields(from: Position): Set[Position] =
+    allowedTargets(from, Board.moveRules)
+    
+  def attackableFields(from: Position): Set[Position] = 
+    allowedTargets(from, Board.attackRules)
+    
+  private def allowedTargets(from: Position, rules: List[Rule]): Set[Position] =
+    positions.filter(to => Rule.firstError(rules, this, from, to).isEmpty).toSet
 
 object Board:
   val moveRules: List[Rule]   = List(TroopAtStart, TargetInside, TargetFree, WithinMovement)
