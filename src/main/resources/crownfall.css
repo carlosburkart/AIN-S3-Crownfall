@@ -23,3 +23,16 @@
     -fx-border-color: #F2C94C;
     -fx-border-width: 4px;
 }
+
+.light.reachable {
+    -fx-background-color: #B5D99C;
+}
+
+.dark.reachable {
+    -fx-background-color: #7FA35B;
+}
+
+.attackable {
+    -fx-border-color: #C0392B;
+    -fx-border-width: 4px;
+}

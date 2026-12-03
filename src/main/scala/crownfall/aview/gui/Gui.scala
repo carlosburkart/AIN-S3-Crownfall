@@ -53,7 +53,7 @@ class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
     drawBoard()
   }
 
-  private def cell(board: Board, pos: Position): Label =
+  private def cell(board: Board, pos: Position, reachable: Set[Position], attackable: Set[Position]): Label =
     new Label:
       text = board.troopAt(pos).map(BoardRenderer.symbol).getOrElse("")
       prefWidth = 60
@@ -64,6 +64,8 @@ class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
       board.troopAt(pos).foreach(troop =>
         styleClass += (if troop.owner == Side.One then "side-one" else "side-two"))
       if selection.selected.contains(pos) then styleClass += "selected"
+      if reachable.contains(pos) then styleClass += "reachable"
+      if attackable.contains(pos) then styleClass += "attackable"
       onMouseClicked = (_: MouseEvent) => handleClick(pos)
 
   private def flipRow(board: Board, row: Int): Int =
@@ -71,12 +73,14 @@ class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
 
   private def drawBoard(): Unit =
     val board = controller.board
+    val reachable  = selection.selected.map(board.reachableFields).getOrElse(Set.empty)
+    val attackable = selection.selected.map(board.attackableFields).getOrElse(Set.empty)
     boardGrid.children.clear()
     for
       row <- 0 until board.rows
       col <- 0 until board.cols
     do
-      boardGrid.add(cell(board, Position(col, row)), col, flipRow(board, row))
+      boardGrid.add(cell(board, Position(col, row), reachable, attackable), col, flipRow(board, row))
 
   private def handleClick(pos: Position): Unit =
     val (newSelection, action) = selection.click(controller.board, pos)
