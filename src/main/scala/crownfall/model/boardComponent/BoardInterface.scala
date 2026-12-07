@@ -1,5 +1,14 @@
 package crownfall.model.boardComponent
 
-class BoardInterface {
+import crownfall.model.*
 
-}
+trait BoardInterface:
+
+  def troopAt(pos: Position): Option[Troop]
+  def hasTroops(side: Side):Boolean
+  def move(from: Position, to: Position): Result[BoardInterface]
+  def attack(from: Position, to: Position, strategy: DamageStrategy): Result[BoardInterface]
+  def cols: Int
+  def rows: Int
+  def reachableFields(from: Position): Set[Position]
+  def attackableFields(from: Position): Set[Position]

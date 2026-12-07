@@ -1,10 +1,11 @@
 package crownfall.model.boardComponent.boardBaseImpl
 
 import crownfall.model.*
+import crownfall.model.boardComponent.BoardInterface
 
 import scala.util.Try
 
-case class Board(cols: Int, rows: Int, troops: Map[Position, Troop]):
+case class Board(cols: Int, rows: Int, troops: Map[Position, Troop]) extends BoardInterface:
   require(cols > 0 && rows > 0, "A board must have a minimum of one column and one row")
   require(troops.keys.forall(isInside), "All troops must be placed inside the board")
 

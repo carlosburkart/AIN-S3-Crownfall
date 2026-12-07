@@ -2,11 +2,11 @@ package crownfall.aview.gui
 
 import crownfall.controller.controllerComponent.Input
 import crownfall.model.*
-import crownfall.model.boardComponent.boardBaseImpl.Board
+import crownfall.model.boardComponent.BoardInterface
 
 case class Selection(selected: Option[Position] = None):
 
-  def click(board: Board, pos: Position): (Selection, Option[Input]) =
+  def click(board: BoardInterface, pos: Position): (Selection, Option[Input]) =
     selected match
       case None       =>
         board.troopAt(pos) match

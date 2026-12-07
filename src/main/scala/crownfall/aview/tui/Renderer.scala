@@ -2,16 +2,16 @@ package crownfall.aview.tui
 
 import crownfall.aview.BoardRenderer
 import crownfall.model.*
-import crownfall.model.boardComponent.boardBaseImpl.Board
+import crownfall.model.boardComponent.BoardInterface
 
 abstract class Renderer:
 
-  final def render(board: Board): String =
+  final def render(board: BoardInterface): String =
     val header = "  " + (0 until board.cols).map(col => ('A' + col).toChar.toString).mkString(" ")
     val lines = (0 until board.rows).reverse.map(row => renderRow(board, row))
     (header +: lines).mkString("\n")
 
-  private def renderRow(board: Board, row: Int): String =
+  private def renderRow(board: BoardInterface, row: Int): String =
     val cells = (0 until board.cols).map(col => cell(board.troopAt(Position(col, row))))
     s"${row + 1} " + cells.mkString(" ")
 

@@ -1,6 +1,6 @@
 package crownfall.controller.controllerComponent.controllerBaseImpl
 
 import crownfall.model.*
-import crownfall.model.boardComponent.boardBaseImpl.Board
+import crownfall.model.boardComponent.BoardInterface
 
-case class Snapshot(board: Board, state: GameState)
+case class Snapshot(board: BoardInterface, state: GameState)

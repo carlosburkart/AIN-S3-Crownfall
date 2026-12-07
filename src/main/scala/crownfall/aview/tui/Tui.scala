@@ -4,7 +4,7 @@ import crownfall.aview.BoardRenderer
 import crownfall.controller.controllerComponent.{ControllerInterface, Event, Input}
 import crownfall.util.Observer
 import crownfall.model.*
-import crownfall.model.boardComponent.boardBaseImpl.Board
+import crownfall.model.boardComponent.BoardInterface
 
 import scala.annotation.tailrec
 import scala.io.StdIn
@@ -87,7 +87,7 @@ class Tui(controller: ControllerInterface, renderer: Renderer = ColorRenderer())
         println()
         true
         
-  private def handleResult(result: Result[Board]): Boolean =
+  private def handleResult(result: Result[BoardInterface]): Boolean =
     result match
       case Err(error) =>
         println()

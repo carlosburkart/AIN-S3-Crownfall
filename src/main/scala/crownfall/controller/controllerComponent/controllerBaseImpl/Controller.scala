@@ -2,11 +2,11 @@ package crownfall.controller.controllerComponent.controllerBaseImpl
 
 import crownfall.controller.controllerComponent.{ControllerInterface, Event}
 import crownfall.model.*
-import crownfall.model.boardComponent.boardBaseImpl.Board
+import crownfall.model.boardComponent.BoardInterface
 
-class Controller(initialBoard: Board, strategy: DamageStrategy = RatioDamage) extends ControllerInterface:
+class Controller(initialBoard: BoardInterface, strategy: DamageStrategy = RatioDamage) extends ControllerInterface:
 
-  private var current: Board = initialBoard
+  private var current: BoardInterface = initialBoard
 
   private var currentState: GameState = Turn(Side.One)
 
@@ -14,16 +14,16 @@ class Controller(initialBoard: Board, strategy: DamageStrategy = RatioDamage) ex
 
   def state: GameState = currentState
 
-  def board: Board = current
+  def board: BoardInterface = current
 
-  def move(from: Position, to: Position): Result[Board] =
+  def move(from: Position, to: Position): Result[BoardInterface] =
     act(from, s"move ${from.notation} -> ${to.notation}", current.move(from, to))
 
 
-  def attack(from: Position, to: Position): Result[Board] =
+  def attack(from: Position, to: Position): Result[BoardInterface] =
     act(from, s"attack ${from.notation} -> ${to.notation}", current.attack(from, to, strategy))
 
-  def undo(): Result[Board] =
+  def undo(): Result[BoardInterface] =
     undoManager.undoStep() match
       case Some(_) =>
         notifyObservers(Event.BoardChanged)
@@ -31,7 +31,7 @@ class Controller(initialBoard: Board, strategy: DamageStrategy = RatioDamage) ex
       case None    =>
         Err(GameError.NothingToUndo)
 
-  def redo(): Result[Board] =
+  def redo(): Result[BoardInterface] =
     undoManager.redoStep() match
       case Some(_) =>
         notifyObservers(Event.BoardChanged)
@@ -52,7 +52,7 @@ class Controller(initialBoard: Board, strategy: DamageStrategy = RatioDamage) ex
   private def turnError(from: Position): Option[GameError] =
     current.troopAt(from).flatMap(troop => currentState.check(troop))
 
-  private def act(from: Position, description: String, action: => Result[Board]): Result[Board] =
+  private def act(from: Position, description: String, action: => Result[BoardInterface]): Result[BoardInterface] =
     turnError(from) match
       case Some(error) => Err(error)
       case None        =>

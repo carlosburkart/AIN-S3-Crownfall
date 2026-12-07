@@ -4,7 +4,7 @@ import crownfall.aview.BoardRenderer
 import crownfall.controller.controllerComponent.{ControllerInterface, Event, Input}
 import crownfall.util.Observer
 import crownfall.model.*
-import crownfall.model.boardComponent.boardBaseImpl.Board
+import crownfall.model.boardComponent.BoardInterface
 import scalafx.application.{JFXApp3, Platform}
 import scalafx.scene.Scene
 import scalafx.scene.layout.{BorderPane, GridPane, HBox}
@@ -54,7 +54,7 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
     drawBoard()
   }
 
-  private def cell(board: Board, pos: Position, reachable: Set[Position], attackable: Set[Position]): Label =
+  private def cell(board: BoardInterface, pos: Position, reachable: Set[Position], attackable: Set[Position]): Label =
     new Label:
       text = board.troopAt(pos).map(BoardRenderer.symbol).getOrElse("")
       prefWidth = 60
@@ -69,7 +69,7 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
       if attackable.contains(pos) then styleClass += "attackable"
       onMouseClicked = (_: MouseEvent) => handleClick(pos)
 
-  private def flipRow(board: Board, row: Int): Int =
+  private def flipRow(board: BoardInterface, row: Int): Int =
     (board.rows - 1) - row
 
   private def drawBoard(): Unit =
@@ -103,7 +103,7 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
       case _                      => ()
   }
 
-  private def showResult(result: Result[Board], onSuccess: Board => String): Unit =
+  private def showResult(result: Result[BoardInterface], onSuccess: BoardInterface => String): Unit =
     status.text = result match
       case Ok(board)  => onSuccess(board)
       case Err(error) => BoardRenderer.errorMessage(error)
