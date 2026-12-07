@@ -1,7 +1,8 @@
-package crownfall.model
+package crownfall.model.boardComponent.boardBaseImpl
 
-import org.scalatest.wordspec.AnyWordSpec
+import crownfall.model.*
 import org.scalatest.matchers.should.Matchers
+import org.scalatest.wordspec.AnyWordSpec
 
 class BoardSpec extends AnyWordSpec with Matchers:
 
@@ -127,7 +128,7 @@ class BoardSpec extends AnyWordSpec with Matchers:
     }
   }
 
-  "asked for reachable fields" should {
+  "A Board asked for reachable fields" should {
 
     "return all neighbors of a knight on an empty board" in {
       val from = Position(3, 3)
@@ -150,7 +151,7 @@ class BoardSpec extends AnyWordSpec with Matchers:
     }
   }
 
-  "asked for attackable fields" should {
+  "A Board asked for attackable fields" should {
 
     "return only enemies within range" in {
       val from = Position(3, 3)
@@ -164,5 +165,18 @@ class BoardSpec extends AnyWordSpec with Matchers:
         friend -> Troop.create(4, Side.One, TroopKind.Knight)
       ))
       board.attackableFields(from) should be(Set(nearFoe))
+    }
+  }
+
+  "A Board asked whether a side has troops" should {
+
+    "answer true if the side has at least one troop" in {
+      val board = Board(8, 8, Map(Position(0, 0) -> Troop.create(1, Side.One, TroopKind.Knight)))
+      board.hasTroops(Side.One) should be(true)
+    }
+
+    "answer false if the side has no troops" in {
+      val board = Board(8, 8, Map(Position(0, 0) -> Troop.create(1, Side.One, TroopKind.Knight)))
+      board.hasTroops(Side.Two) should be(false)
     }
   }

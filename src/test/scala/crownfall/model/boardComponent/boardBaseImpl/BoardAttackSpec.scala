@@ -1,5 +1,6 @@
-package crownfall.model
+package crownfall.model.boardComponent.boardBaseImpl
 
+import crownfall.model.*
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 

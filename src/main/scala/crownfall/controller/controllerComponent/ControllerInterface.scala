@@ -1,6 +1,7 @@
 package crownfall.controller.controllerComponent
 
 import crownfall.model.*
+import crownfall.model.boardComponent.boardBaseImpl.Board
 import crownfall.util.Observable
 
 trait ControllerInterface extends Observable[Event]:

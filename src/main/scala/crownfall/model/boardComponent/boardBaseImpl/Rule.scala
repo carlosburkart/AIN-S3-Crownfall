@@ -1,4 +1,6 @@
-package crownfall.model
+package crownfall.model.boardComponent.boardBaseImpl
+
+import crownfall.model.{GameError, Position}
 
 trait Rule:
   def check(board: Board, from: Position, to: Position): Option[GameError]

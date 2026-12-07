@@ -4,12 +4,13 @@ import crownfall.aview.BoardRenderer
 import crownfall.controller.controllerComponent.{ControllerInterface, Event, Input}
 import crownfall.util.Observer
 import crownfall.model.*
+import crownfall.model.boardComponent.boardBaseImpl.Board
 import scalafx.application.{JFXApp3, Platform}
 import scalafx.scene.Scene
 import scalafx.scene.layout.{BorderPane, GridPane, HBox}
-import scalafx.scene.control.{Label, Button}
+import scalafx.scene.control.{Button, Label}
 import scalafx.scene.input.MouseEvent
-import scalafx.geometry.{Pos, Insets}
+import scalafx.geometry.{Insets, Pos}
 import scalafx.Includes.*
 
 // $COVERAGE-OFF$

@@ -4,6 +4,7 @@ import crownfall.aview.BoardRenderer
 import crownfall.controller.controllerComponent.{ControllerInterface, Event, Input}
 import crownfall.util.Observer
 import crownfall.model.*
+import crownfall.model.boardComponent.boardBaseImpl.Board
 
 import scala.annotation.tailrec
 import scala.io.StdIn

@@ -2,6 +2,7 @@ package crownfall.controller.controllerComponent.controllerBaseImpl
 
 import crownfall.controller.controllerComponent.{ControllerInterface, Event}
 import crownfall.model.*
+import crownfall.model.boardComponent.boardBaseImpl.Board
 
 class Controller(initialBoard: Board, strategy: DamageStrategy = RatioDamage) extends ControllerInterface:
 

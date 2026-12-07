@@ -1,6 +1,7 @@
 package crownfall.aview
 
 import crownfall.model.*
+import crownfall.model.boardComponent.boardBaseImpl.Board
 
 object BoardRenderer:
   def symbol(troop: Troop): String =

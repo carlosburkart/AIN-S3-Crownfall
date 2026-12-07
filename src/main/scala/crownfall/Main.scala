@@ -5,6 +5,7 @@ import crownfall.aview.gui.Gui
 import crownfall.controller.controllerComponent.Event
 import crownfall.controller.controllerComponent.controllerBaseImpl.Controller
 import crownfall.model.*
+import crownfall.model.boardComponent.boardBaseImpl.Board
 
 // $COVERAGE-OFF$
 @main def hello(): Unit =

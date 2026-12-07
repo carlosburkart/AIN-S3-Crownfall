@@ -1,5 +1,7 @@
 package crownfall.model
 
+import crownfall.model.boardComponent.boardBaseImpl.Board
+
 sealed trait GameState:
   def check(troop: Troop): Option[GameError]
 
@@ -10,8 +12,7 @@ case class Turn(side: Side) extends GameState:
     if troop.owner != side then Some(GameError.NotYourTroop) else None
 
   def next(board: Board): GameState =
-    val opponentHasTroops = board.troops.values.exists(t => t.owner == side.opponent)
-    if opponentHasTroops then Turn(side.opponent) else GameOver(side)
+    if board.hasTroops(side.opponent) then Turn(side.opponent) else GameOver(side)
 
 case class GameOver(winner: Side) extends GameState:
   def check(troop: Troop): Option[GameError] =

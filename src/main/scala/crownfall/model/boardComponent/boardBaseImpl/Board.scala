@@ -1,4 +1,6 @@
-package crownfall.model
+package crownfall.model.boardComponent.boardBaseImpl
+
+import crownfall.model.*
 
 import scala.util.Try
 
@@ -12,6 +14,9 @@ case class Board(cols: Int, rows: Int, troops: Map[Position, Troop]):
 
   def troopAt(pos: Position): Option[Troop] =
     troops.get(pos)
+    
+  def hasTroops(side: Side): Boolean =
+    troops.values.exists(t => t.owner == side)
 
   def move(from: Position, to: Position): Result[Board] =
     Rule.firstError(Board.moveRules, this, from, to) match
