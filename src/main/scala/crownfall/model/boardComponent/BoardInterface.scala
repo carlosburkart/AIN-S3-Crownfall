@@ -1,6 +1,7 @@
 package crownfall.model.boardComponent
 
 import crownfall.model.*
+import crownfall.model.boardComponent.boardBaseImpl.Board
 
 trait BoardInterface:
 
@@ -12,3 +13,8 @@ trait BoardInterface:
   def rows: Int
   def reachableFields(from: Position): Set[Position]
   def attackableFields(from: Position): Set[Position]
+  
+object BoardInterface:
+  def initial: BoardInterface = Board.initial
+  def apply(cols: Int, rows: Int, troops: Map[Position, Troop]): BoardInterface = 
+    Board(cols, rows, troops)

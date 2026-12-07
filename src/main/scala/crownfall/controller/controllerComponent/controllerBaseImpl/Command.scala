@@ -1,6 +1,6 @@
 package crownfall.controller.controllerComponent.controllerBaseImpl
 
-trait Command:
+private[controllerComponent] trait Command:
   def doStep(): Unit
   def undoStep(): Unit
   def redoStep(): Unit

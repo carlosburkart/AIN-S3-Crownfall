@@ -4,7 +4,7 @@ import crownfall.controller.controllerComponent.{ControllerInterface, Event}
 import crownfall.model.*
 import crownfall.model.boardComponent.BoardInterface
 
-class Controller(initialBoard: BoardInterface, strategy: DamageStrategy = RatioDamage) extends ControllerInterface:
+private[controllerComponent] class Controller(initialBoard: BoardInterface, strategy: DamageStrategy = RatioDamage) extends ControllerInterface:
 
   private var current: BoardInterface = initialBoard
 

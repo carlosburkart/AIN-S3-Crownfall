@@ -1,6 +1,6 @@
 package crownfall.controller.controllerComponent.controllerBaseImpl
 
-class UndoManager:
+private[controllerComponent] class UndoManager:
   private var undoStack: List[Command] = Nil
   private var redoStack: List[Command] = Nil
 

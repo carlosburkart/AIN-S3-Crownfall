@@ -5,7 +5,7 @@ import crownfall.model.boardComponent.BoardInterface
 
 import scala.util.Try
 
-case class Board(cols: Int, rows: Int, troops: Map[Position, Troop]) extends BoardInterface:
+private[boardComponent] case class Board(cols: Int, rows: Int, troops: Map[Position, Troop]) extends BoardInterface:
   require(cols > 0 && rows > 0, "A board must have a minimum of one column and one row")
   require(troops.keys.forall(isInside), "All troops must be placed inside the board")
 
@@ -53,7 +53,7 @@ case class Board(cols: Int, rows: Int, troops: Map[Position, Troop]) extends Boa
   private def allowedTargets(from: Position, rules: List[Rule]): Set[Position] =
     positions.filter(to => Rule.firstError(rules, this, from, to).isEmpty).toSet
 
-object Board:
+private[boardComponent] object Board:
   val moveRules: List[Rule]   = List(TroopAtStart, TargetInside, TargetFree, WithinMovement)
   val attackRules: List[Rule] = List(TroopAtStart, TargetPresent, TargetIsEnemy, WithinRange)
 
