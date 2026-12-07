@@ -1,7 +1,7 @@
 package crownfall.aview.gui
 
 import crownfall.aview.BoardRenderer
-import crownfall.controller.{Controller, Event, Input}
+import crownfall.controller.controllerComponent.{ControllerInterface, Event, Input}
 import crownfall.util.Observer
 import crownfall.model.*
 import scalafx.application.{JFXApp3, Platform}
@@ -13,7 +13,7 @@ import scalafx.geometry.{Pos, Insets}
 import scalafx.Includes.*
 
 // $COVERAGE-OFF$
-class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
+class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
 
   private lazy val boardGrid = new GridPane()
   private lazy val sidebar = new Label()

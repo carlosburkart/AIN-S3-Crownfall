@@ -2,7 +2,8 @@ package crownfall
 
 import crownfall.aview.tui.{ColorRenderer, Tui}
 import crownfall.aview.gui.Gui
-import crownfall.controller.{Controller, Event}
+import crownfall.controller.controllerComponent.Event
+import crownfall.controller.controllerComponent.controllerBaseImpl.Controller
 import crownfall.model.*
 
 // $COVERAGE-OFF$

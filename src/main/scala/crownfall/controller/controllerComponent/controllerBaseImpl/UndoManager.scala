@@ -1,4 +1,4 @@
-package crownfall.controller
+package crownfall.controller.controllerComponent.controllerBaseImpl
 
 class UndoManager:
   private var undoStack: List[Command] = Nil

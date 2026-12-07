@@ -1,7 +1,7 @@
 package crownfall.aview.gui
 
+import crownfall.controller.controllerComponent.Input
 import crownfall.model.*
-import crownfall.controller.Input
 
 case class Selection(selected: Option[Position] = None):
 

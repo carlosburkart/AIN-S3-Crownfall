@@ -1,9 +1,9 @@
-package crownfall.controller
+package crownfall.controller.controllerComponent.controllerBaseImpl
 
+import crownfall.controller.controllerComponent.{ControllerInterface, Event}
 import crownfall.model.*
-import crownfall.util.Observable
 
-class Controller(initialBoard: Board, strategy: DamageStrategy = RatioDamage) extends Observable[Event]:
+class Controller(initialBoard: Board, strategy: DamageStrategy = RatioDamage) extends ControllerInterface:
 
   private var current: Board = initialBoard
 

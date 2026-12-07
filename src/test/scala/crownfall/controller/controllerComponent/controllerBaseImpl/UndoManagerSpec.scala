@@ -1,4 +1,4 @@
-package crownfall.controller
+package crownfall.controller.controllerComponent.controllerBaseImpl
 
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec

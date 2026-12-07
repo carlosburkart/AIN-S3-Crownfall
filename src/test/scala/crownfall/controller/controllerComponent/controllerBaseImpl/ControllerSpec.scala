@@ -1,9 +1,10 @@
-package crownfall.controller
+package crownfall.controller.controllerComponent.controllerBaseImpl
 
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.wordspec.AnyWordSpec
+import crownfall.controller.controllerComponent.Event
 import crownfall.model.*
 import crownfall.util.CountingObserver
+import org.scalatest.matchers.should.Matchers
+import org.scalatest.wordspec.AnyWordSpec
 
 class ControllerSpec extends AnyWordSpec with Matchers:
 

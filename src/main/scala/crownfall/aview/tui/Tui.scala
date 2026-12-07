@@ -1,14 +1,14 @@
 package crownfall.aview.tui
 
 import crownfall.aview.BoardRenderer
-import crownfall.controller.{Controller, Event, Input}
+import crownfall.controller.controllerComponent.{ControllerInterface, Event, Input}
 import crownfall.util.Observer
 import crownfall.model.*
 
 import scala.annotation.tailrec
 import scala.io.StdIn
 
-class Tui(controller: Controller, renderer: Renderer = ColorRenderer()) extends Observer[Event]:
+class Tui(controller: ControllerInterface, renderer: Renderer = ColorRenderer()) extends Observer[Event]:
   // $COVERAGE-OFF$
   def update(event: Event): Unit =
     event match

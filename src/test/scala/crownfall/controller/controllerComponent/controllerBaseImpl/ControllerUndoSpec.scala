@@ -1,5 +1,6 @@
-package crownfall.controller
+package crownfall.controller.controllerComponent.controllerBaseImpl
 
+import crownfall.controller.controllerComponent.Event
 import crownfall.model.*
 import crownfall.util.CountingObserver
 import org.scalatest.matchers.should.Matchers

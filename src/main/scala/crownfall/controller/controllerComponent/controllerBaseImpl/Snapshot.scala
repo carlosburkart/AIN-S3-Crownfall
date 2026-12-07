@@ -1,4 +1,4 @@
-package crownfall.controller
+package crownfall.controller.controllerComponent.controllerBaseImpl
 
 import crownfall.model.*
 
