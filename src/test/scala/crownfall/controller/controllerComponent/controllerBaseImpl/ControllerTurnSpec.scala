@@ -1,7 +1,7 @@
 package crownfall.controller.controllerComponent.controllerBaseImpl
 
 import crownfall.model.*
-import crownfall.model.boardComponent.boardBaseImpl.Board
+import crownfall.model.boardComponent.BoardInterface
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
@@ -12,7 +12,7 @@ class ControllerTurnSpec extends AnyWordSpec with Matchers:
   private val posOne = Position(0, 1)
   private val posTwo = Position(7, 6)
 
-  private def bothSides = Board(8, 8, Map(posOne -> knightOne, posTwo -> knightTwo))
+  private def bothSides = BoardInterface(8, 8, Map(posOne -> knightOne, posTwo -> knightTwo))
 
   "A Controller" should {
 
@@ -48,14 +48,14 @@ class ControllerTurnSpec extends AnyWordSpec with Matchers:
     }
 
     "end the game when the opponent has no troops left" in {
-      val onlyOne = Board(8, 8, Map(posOne -> knightOne))
+      val onlyOne = BoardInterface(8, 8, Map(posOne -> knightOne))
       val controller = Controller(onlyOne)
       controller.move(posOne, Position(0, 2))
       controller.state should be(GameOver(Side.One))
     }
 
     "not allow any move after the game is over" in {
-      val onlyOne = Board(8, 8, Map(posOne -> knightOne))
+      val onlyOne = BoardInterface(8, 8, Map(posOne -> knightOne))
       val controller = Controller(onlyOne)
       controller.move(posOne, Position(0, 2))
       val result = controller.move(Position(0, 2), Position(0, 3))

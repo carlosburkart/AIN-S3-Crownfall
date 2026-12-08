@@ -2,7 +2,7 @@ package crownfall.aview
 
 import crownfall.aview.BoardRenderer
 import crownfall.model.*
-import crownfall.model.boardComponent.boardBaseImpl.Board
+import crownfall.model.boardComponent.BoardInterface
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
@@ -82,21 +82,21 @@ class BoardRendererSpec extends AnyWordSpec with Matchers:
     val knight = Troop.create(2, Side.Two, TroopKind.Knight)
     val from = Position(0, 1)
     val to = Position(0, 3)
-    val boardBefore = Board(8, 8, Map(from -> archer, to -> knight))
+    val boardBefore = BoardInterface(8, 8, Map(from -> archer, to -> knight))
 
     "name the damage and the hit points left" in {
-      val boardAfter = Board(8, 8, Map(from -> archer, to -> knight.copy(hp = 7)))
+      val boardAfter = BoardInterface(8, 8, Map(from -> archer, to -> knight.copy(hp = 7)))
       BoardRenderer.attackReport(boardBefore, boardAfter, from, to) should be(
         "Archer hits Knight for 3 damage. Knight has 7 HP left.")
     }
 
     "say when the defender is defeated" in {
-      val boardAfter = Board(8, 8, Map(from -> archer))
+      val boardAfter = BoardInterface(8, 8, Map(from -> archer))
       BoardRenderer.attackReport(boardBefore, boardAfter, from, to) should be("Archer defeats Knight.")
     }
 
     "be empty if there was no attacker or defender" in {
-      val emptyBoard = Board(8, 8, Map())
+      val emptyBoard = BoardInterface(8, 8, Map())
       BoardRenderer.attackReport(emptyBoard, emptyBoard, from, to) should be("")
     }
   }

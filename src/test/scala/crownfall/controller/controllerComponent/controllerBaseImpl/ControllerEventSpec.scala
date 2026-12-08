@@ -2,7 +2,7 @@ package crownfall.controller.controllerComponent.controllerBaseImpl
 
 import crownfall.controller.controllerComponent.Event
 import crownfall.model.*
-import crownfall.model.boardComponent.boardBaseImpl.Board
+import crownfall.model.boardComponent.BoardInterface
 import crownfall.util.CountingObserver
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
@@ -12,7 +12,7 @@ class ControllerEventSpec extends AnyWordSpec with Matchers:
   private val knightPos = Position(0, 1)
   private val knight = Troop.create(1, Side.One, TroopKind.Knight)
   private val enemy  = Troop.create(2, Side.Two, TroopKind.Knight)
-  private def board = Board(8, 8, Map(knightPos -> knight, Position(7, 7) -> enemy))
+  private def board = BoardInterface(8, 8, Map(knightPos -> knight, Position(7, 7) -> enemy))
 
   "A Controller" should {
 

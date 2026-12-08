@@ -2,7 +2,7 @@ package crownfall.controller.controllerComponent.controllerBaseImpl
 
 import crownfall.controller.controllerComponent.Event
 import crownfall.model.*
-import crownfall.model.boardComponent.boardBaseImpl.Board
+import crownfall.model.boardComponent.BoardInterface
 import crownfall.util.CountingObserver
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
@@ -20,7 +20,7 @@ class ControllerAttackSpec extends AnyWordSpec with Matchers:
   private val enemy  = Troop.create(2, Side.Two, TroopKind.Knight) // 10 hp, defense 5
   private val other  = Troop.create(3, Side.Two, TroopKind.Knight)
 
-  private def board = Board(8, 8, Map(archerPos -> archer, enemyPos -> enemy, otherPos -> other))
+  private def board = BoardInterface(8, 8, Map(archerPos -> archer, enemyPos -> enemy, otherPos -> other))
 
   "A Controller" should {
 
@@ -58,7 +58,7 @@ class ControllerAttackSpec extends AnyWordSpec with Matchers:
     }
 
     "end the game when the last enemy troop is defeated" in {
-      val lastEnemy = Board(8, 8, Map(archerPos -> archer, enemyPos -> enemy))
+      val lastEnemy = BoardInterface(8, 8, Map(archerPos -> archer, enemyPos -> enemy))
       val controller = Controller(lastEnemy, FixedDamage(100))
       controller.attack(archerPos, enemyPos)
       controller.state should be(GameOver(Side.One))

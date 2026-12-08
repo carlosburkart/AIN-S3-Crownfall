@@ -1,6 +1,6 @@
 package crownfall.model
 
-import crownfall.model.boardComponent.boardBaseImpl.Board
+import crownfall.model.boardComponent.BoardInterface
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
@@ -9,9 +9,9 @@ class GameStateSpec extends AnyWordSpec with Matchers:
   private val troopOne = Troop.create(1, Side.One, TroopKind.Knight)
   private val troopTwo = Troop.create(2, Side.Two, TroopKind.Knight)
 
-  private val bothSides = Board(8, 8, Map(Position(0, 0) -> troopOne, Position(7, 7) -> troopTwo))
-  private val onlyOne   = Board(8, 8, Map(Position(0, 0) -> troopOne))
-  private val onlyTwo   = Board(8, 8, Map(Position(7, 7) -> troopTwo))
+  private val bothSides = BoardInterface(8, 8, Map(Position(0, 0) -> troopOne, Position(7, 7) -> troopTwo))
+  private val onlyOne   = BoardInterface(8, 8, Map(Position(0, 0) -> troopOne))
+  private val onlyTwo   = BoardInterface(8, 8, Map(Position(7, 7) -> troopTwo))
 
   "A Turn" should {
 
