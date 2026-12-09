@@ -1,7 +1,7 @@
 package crownfall.model.boardComponent.boardBaseImpl
 
 import crownfall.model.*
-import crownfall.model.boardComponent.BoardInterface
+import crownfall.model.boardComponent.{BoardInterface, Rule}
 
 import scala.util.Try
 
@@ -9,25 +9,23 @@ private[boardComponent] case class Board(cols: Int, rows: Int, troops: Map[Posit
   require(cols > 0 && rows > 0, "A board must have a minimum of one column and one row")
   require(troops.keys.forall(isInside), "All troops must be placed inside the board")
 
-  def isInside(pos: Position): Boolean =
-    pos.col >= 0 && pos.col < cols
-      && pos.row >= 0 && pos.row < rows
-
   def troopAt(pos: Position): Option[Troop] =
     troops.get(pos)
+    
+  def isInside(pos: Position): Boolean = Rule.isInside(this, pos)
     
   def hasTroops(side: Side): Boolean =
     troops.values.exists(t => t.owner == side)
 
   def move(from: Position, to: Position): Result[Board] =
-    Rule.firstError(Board.moveRules, this, from, to) match
+    Rule.firstError(Rule.moveRules, this, from, to) match
       case Some(error) => Err(error)
       case None        => 
         Result.fromOption(troopAt(from), GameError.NoTroopThere)
           .map(troop => copy(troops = (troops - from) + (to -> troop)))
 
   def attack(from: Position, to: Position, strategy: DamageStrategy): Result[Board] =
-    Rule.firstError(Board.attackRules, this, from, to) match
+    Rule.firstError(Rule.attackRules, this, from, to) match
       case Some(error) => Err(error)
       case None        =>
         for
@@ -45,18 +43,15 @@ private[boardComponent] case class Board(cols: Int, rows: Int, troops: Map[Posit
     yield Position(col, row)
     
   def reachableFields(from: Position): Set[Position] =
-    allowedTargets(from, Board.moveRules)
+    allowedTargets(from, Rule.moveRules)
     
   def attackableFields(from: Position): Set[Position] = 
-    allowedTargets(from, Board.attackRules)
+    allowedTargets(from, Rule.attackRules)
     
   private def allowedTargets(from: Position, rules: List[Rule]): Set[Position] =
     positions.filter(to => Rule.firstError(rules, this, from, to).isEmpty).toSet
 
 private[boardComponent] object Board:
-  val moveRules: List[Rule]   = List(TroopAtStart, TargetInside, TargetFree, WithinMovement)
-  val attackRules: List[Rule] = List(TroopAtStart, TargetPresent, TargetIsEnemy, WithinRange)
-
   def initial: Board =
     Board(8, 8, Map(
       // player one
