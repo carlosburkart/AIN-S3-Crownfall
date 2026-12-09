@@ -1,9 +1,7 @@
 package crownfall.model.boardComponent.boardBaseImpl
 
 import crownfall.model.*
-import crownfall.model.boardComponent.{Rule, BoardBase}
-
-import scala.util.Try
+import crownfall.model.boardComponent.BoardBase
 
 private[boardComponent] case class Board(cols: Int, rows: Int, troops: Map[Position, Troop]) extends BoardBase:
   require(cols > 0 && rows > 0, "A board must have a minimum of one column and one row")
@@ -11,28 +9,12 @@ private[boardComponent] case class Board(cols: Int, rows: Int, troops: Map[Posit
 
   def troopAt(pos: Position): Option[Troop] =
     troops.get(pos)
-    
-  def hasTroops(side: Side): Boolean =
-    troops.values.exists(t => t.owner == side)
 
-  def move(from: Position, to: Position): Result[Board] =
-    Rule.firstError(Rule.moveRules, this, from, to) match
-      case Some(error) => Err(error)
-      case None        => 
-        Result.fromOption(troopAt(from), GameError.NoTroopThere)
-          .map(troop => copy(troops = (troops - from) + (to -> troop)))
+  protected def place(pos: Position, troop: Troop): Board =
+    copy(troops = troops + (pos -> troop))
 
-  def attack(from: Position, to: Position, strategy: DamageStrategy): Result[Board] =
-    Rule.firstError(Rule.attackRules, this, from, to) match
-      case Some(error) => Err(error)
-      case None        =>
-        for
-          attacker     <- Result.fromOption(troopAt(from), GameError.NoTroopThere)
-          defender     <- Result.fromOption(troopAt(to), GameError.NoTarget)
-          damagedTroop <- Result.fromTry(Try(defender.takeDamage(strategy.damage(attacker, defender))), GameError.InvalidDamage)
-        yield
-          if damagedTroop.isDefeated then copy(troops = troops - to)
-          else copy(troops = troops + (to -> damagedTroop))
+  protected def clear(pos: Position): Board =
+    copy(troops = troops - pos)
 
 private[boardComponent] object Board:
   def initial: Board =
