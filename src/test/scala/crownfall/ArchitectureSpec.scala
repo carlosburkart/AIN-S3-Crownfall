@@ -69,3 +69,57 @@ class ArchitectureSpec extends AnyWordSpec with Matchers:
         .check(classes)
     }
   }
+
+  "The board component" should {
+
+    "hide its implementation from everyone outside the component" in {
+      noClasses()
+        .that().resideOutsideOfPackage("crownfall.model.boardComponent..")
+        .should().dependOnClassesThat().resideInAPackage("crownfall.model.boardComponent.boardBaseImpl..")
+        .check(classes)
+    }
+  }
+
+  "The controller component" should {
+
+    "hide its implementation from everyone outside the component" in {
+      noClasses()
+        .that().resideOutsideOfPackage("crownfall.controller.controllerComponent..")
+        .should().dependOnClassesThat().resideInAPackage("crownfall.controller.controllerComponent.controllerBaseImpl..")
+        .check(classes)
+    }
+  }
+
+  "The views" should {
+
+    "only know the controller interface, not its implementation" in {
+      noClasses()
+        .that().resideInAPackage("crownfall.aview..")
+        .should().dependOnClassesThat().resideInAPackage("crownfall.controller.controllerComponent.controllerBaseImpl..")
+        .check(classes)
+    }
+
+    "keep the GUI independent of the TUI" in {
+      noClasses()
+        .that().resideInAPackage("crownfall.aview.gui..")
+        .should().dependOnClassesThat().resideInAPackage("crownfall.aview.tui..")
+        .check(classes)
+    }
+
+    "keep the TUI independent of the GUI" in {
+      noClasses()
+        .that().resideInAPackage("crownfall.aview.tui..")
+        .should().dependOnClassesThat().resideInAPackage("crownfall.aview.gui..")
+        .check(classes)
+    }
+  }
+
+  "The components" should {
+
+    "be free of cycles" in {
+      slices()
+        .matching("crownfall.*.(*Component)..")
+        .should().beFreeOfCycles()
+        .check(classes)
+    }
+  }
