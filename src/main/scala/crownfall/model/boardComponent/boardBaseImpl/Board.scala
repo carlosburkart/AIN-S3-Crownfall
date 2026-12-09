@@ -1,18 +1,16 @@
 package crownfall.model.boardComponent.boardBaseImpl
 
 import crownfall.model.*
-import crownfall.model.boardComponent.{BoardInterface, Rule}
+import crownfall.model.boardComponent.{Rule, BoardBase}
 
 import scala.util.Try
 
-private[boardComponent] case class Board(cols: Int, rows: Int, troops: Map[Position, Troop]) extends BoardInterface:
+private[boardComponent] case class Board(cols: Int, rows: Int, troops: Map[Position, Troop]) extends BoardBase:
   require(cols > 0 && rows > 0, "A board must have a minimum of one column and one row")
   require(troops.keys.forall(isInside), "All troops must be placed inside the board")
 
   def troopAt(pos: Position): Option[Troop] =
     troops.get(pos)
-    
-  def isInside(pos: Position): Boolean = Rule.isInside(this, pos)
     
   def hasTroops(side: Side): Boolean =
     troops.values.exists(t => t.owner == side)
@@ -35,21 +33,6 @@ private[boardComponent] case class Board(cols: Int, rows: Int, troops: Map[Posit
         yield
           if damagedTroop.isDefeated then copy(troops = troops - to)
           else copy(troops = troops + (to -> damagedTroop))
-          
-  def positions: Seq[Position] =
-    for 
-      col <- 0 until cols
-      row <- 0 until rows
-    yield Position(col, row)
-    
-  def reachableFields(from: Position): Set[Position] =
-    allowedTargets(from, Rule.moveRules)
-    
-  def attackableFields(from: Position): Set[Position] = 
-    allowedTargets(from, Rule.attackRules)
-    
-  private def allowedTargets(from: Position, rules: List[Rule]): Set[Position] =
-    positions.filter(to => Rule.firstError(rules, this, from, to).isEmpty).toSet
 
 private[boardComponent] object Board:
   def initial: Board =
