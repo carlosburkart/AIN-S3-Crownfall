@@ -1,6 +1,6 @@
 package crownfall.aview.tui
 
-import crownfall.controller.Input
+import crownfall.controller.controllerComponent.Input
 import crownfall.model.Position
 
 object InputParser:

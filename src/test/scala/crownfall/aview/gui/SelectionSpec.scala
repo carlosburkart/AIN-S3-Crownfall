@@ -1,7 +1,8 @@
 package crownfall.aview.gui
 
+import crownfall.controller.controllerComponent.Input
 import crownfall.model.*
-import crownfall.controller.Input
+import crownfall.model.boardComponent.BoardInterface
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
@@ -16,7 +17,7 @@ class SelectionSpec extends AnyWordSpec with Matchers:
   private val archer = Troop.create(2, Side.One, TroopKind.Archer)
   private val enemy = Troop.create(3, Side.Two, TroopKind.Knight)
 
-  private val board = Board(8, 8, Map(
+  private val board = BoardInterface(8, 8, Map(
     knightPos -> knight,
     archerPos -> archer,
     enemyPos -> enemy

@@ -1,6 +1,8 @@
-package crownfall.controller
+package crownfall.controller.controllerComponent.controllerBaseImpl
 
+import crownfall.controller.controllerComponent.Event
 import crownfall.model.*
+import crownfall.model.boardComponent.BoardInterface
 import crownfall.util.CountingObserver
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
@@ -12,7 +14,7 @@ class ControllerUndoSpec extends AnyWordSpec with Matchers:
   private val knight = Troop.create(1, Side.One, TroopKind.Knight)
   private val enemy  = Troop.create(2, Side.Two, TroopKind.Knight)
 
-  private def startBoard = Board(8, 8, Map(knightPos -> knight, enemyPos -> enemy))
+  private def startBoard = BoardInterface(8, 8, Map(knightPos -> knight, enemyPos -> enemy))
 
   "A Controller" should {
 
@@ -42,7 +44,7 @@ class ControllerUndoSpec extends AnyWordSpec with Matchers:
     "bring back a defeated troop and continue the game after an undo" in {
       val archer = Troop.create(3, Side.One, TroopKind.Archer)
       val lastEnemy = Troop.create(4, Side.Two, TroopKind.Mage) // 4 hp, RatioDamage: 6 * 5 / 6 = 5
-      val board = Board(8, 8, Map(Position(0, 1) -> archer, Position(0, 3) -> lastEnemy))
+      val board = BoardInterface(8, 8, Map(Position(0, 1) -> archer, Position(0, 3) -> lastEnemy))
       val controller = Controller(board)
       controller.attack(Position(0, 1), Position(0, 3))
       controller.state should be(GameOver(Side.One))
