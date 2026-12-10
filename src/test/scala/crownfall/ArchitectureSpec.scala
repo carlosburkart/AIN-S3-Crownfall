@@ -72,10 +72,10 @@ class ArchitectureSpec extends AnyWordSpec with Matchers:
 
   "The board component" should {
 
-    "hide its implementation from everyone outside the component" in {
+    "hide its implementations from everyone outside the component" in {
       noClasses()
         .that().resideOutsideOfPackage("crownfall.model.boardComponent..")
-        .should().dependOnClassesThat().resideInAPackage("crownfall.model.boardComponent.boardBaseImpl..")
+        .should().dependOnClassesThat().resideInAnyPackage("..boardBaseImpl..", "..boardVectorImpl..")
         .check(classes)
     }
   }

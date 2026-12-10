@@ -192,12 +192,16 @@ The board and the controller are components with their own interfaces (`BoardInt
 Code outside a component only uses its interface and creates it through a factory. The implementations are hidden,
 which is enforced by the compiler and by ArchUnit rules.
 
+The board component has two implementations (`Board` and `VectorBoard`). One line in the factory decides which one the game uses.
+
 ```text
 src/main/scala/crownfall/
 ├── model/                          Game data and rules (immutable)
 │   └── boardComponent/             Board component
 │       ├── BoardInterface.scala    Interface and factory
-│       └── boardBaseImpl/          Implementation (hidden)
+│       ├── BoardBase.scala         Shared game logic, Rule.scala: game rules (hidden)
+│       ├── boardBaseImpl/          Implementation with a Map (hidden)
+│       └── boardVectorImpl/        Implementation with a grid of Vectors (hidden)
 ├── controller/
 │   └── controllerComponent/        Controller component
 │       ├── ControllerInterface.scala  Interface and factory
@@ -232,7 +236,7 @@ The CI pipeline includes:
 
 The drawing code of the window (`Gui`) is excluded from coverage and mutation testing. The click logic is extracted into `Selection` and fully covered by unit tests.
 
-Thanks to the component interfaces, the `Tui` and the `Controller` are also tested in isolation with ScalaMock mocks.
+Thanks to the component interfaces, the `Tui` and the `Controller` are also tested in isolation with ScalaMock mocks. Both board implementations run through the same contract tests.
 
 SonarQube analysis and Coveralls reporting are executed only on Ubuntu to avoid duplicate reports.
 

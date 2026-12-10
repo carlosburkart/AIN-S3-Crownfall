@@ -26,6 +26,7 @@ Every push and pull request to `main` and `develop` runs the tests with coverage
 - All logic is covered by tests.
 - Code that only starts the application or performs console input and output is excluded from coverage (`Main`, `Gui`, `Tui.run`, `Tui.update`).
 - Tests of a component's implementation live in the same package as the implementation. Tests outside a component use only its interface and factory.
+- Every board implementation must pass the same contract tests (see below).
 
 **Architecture**
 - The layer rules and the component boundaries are checked by ArchUnit (see [architecture.md](architecture.md#verification)).
@@ -53,6 +54,17 @@ The mock tests rely on the component interfaces:
 - **`ControllerMockSpec`** gives the `Controller` a mocked `BoardInterface` that rejects a move. It checks that the controller passes the error on, keeps its history empty and keeps the very same board.
 
 If such a test fails, the error is in the tested class, because all its dependencies are replaced.
+
+## Contract Tests
+
+The board component has two implementations, `Board` and `VectorBoard`. To test both without writing every test twice, the tests are written once as a contract:
+
+- **`BoardContractSpec`** is an abstract spec. It gets a name and a function `(cols, rows, troops) => BoardInterface` and only uses the methods of the interface.
+- **`BoardContractTest`** and **`VectorBoardContractTest`** are one-line subclasses that pass in their implementation. ScalaTest runs all contract tests once per implementation.
+- **`BoardInterfaceSpec`** tests the factory and the classic starting setup, independent of the implementation chosen in `apply`.
+- **`VectorBoardSpec`** covers the only check that cannot be reached through the factory: a grid whose rows have different lengths.
+
+Results of different implementations are never compared with each other, because a `Board` is never equal to a `VectorBoard`. Each test only compares boards created by the same function.
 
 ## Running the Checks Locally
 

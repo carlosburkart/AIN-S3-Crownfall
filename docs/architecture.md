@@ -34,13 +34,14 @@ Upward dependencies and cycles between packages are not allowed. Inside `aview`,
 | Pattern | Classes | Problem it solves |
 |---|---|---|
 | **Observer** | `util.Observable[E]`, `util.Observer[E]`, `controller.Event`; observed by `Tui` and `Gui` | The controller notifies views about changes without knowing them. The event tells each view what happened. |
-| **Strategy** | `model.DamageStrategy`, `RatioDamage`, `TrueDamage`; used by `Board.attack` | The damage formula is exchangeable. The strategy is chosen in `Main` and passed to the `Controller`. A new formula does not change `Board`. |
+| **Strategy** | `model.DamageStrategy`, `RatioDamage`, `TrueDamage`; used by `BoardBase.attack` | The damage formula is exchangeable. The strategy is chosen in `Main` and passed to the `Controller`. A new formula does not change the board. |
 | **State** | `model.GameState`, `Turn`, `GameOver`; held by `Controller` | Whether a troop may act depends on the phase of the game. Each state answers this itself (`check`) and decides which state follows (`next`). The controller has no `if` for the game phases. |
 | **Template Method** | `aview.tui.Renderer`, `PlainRenderer`, `ColorRenderer` | Drawing the board always follows the same steps (`final def render`). Subclasses only decide how a troop is drawn (`troopCell`). Replaces a boolean color flag. |
+| **Template Method** | `boardComponent.BoardBase`, `Board`, `VectorBoard` | `move`, `attack`, `hasTroops`, `reachableFields` and `attackableFields` are written once in `BoardBase`. They only use `troopAt` and the two steps `place` and `clear`. Each implementation only decides how troops are stored. |
 | **Command** | `controller.Command`, `ActionCommand`, `UndoManager` | Every successful action becomes a command object that knows the game situation before and after (`Snapshot`). The `UndoManager` keeps them on an undo and a redo stack. Because the model is immutable, undo simply restores the earlier snapshot. |
-| **Chain of Responsibility** | `model.Rule` and its rules; chains `Board.moveRules`, `Board.attackRules` | Each rule of `move` and `attack` is its own object. The action is passed along the chain until the first rule reports an error. A new rule, e.g. for terrain, is added to the list without changing `move`. The GUI reuses the same chains to highlight reachable fields and attackable enemies (`Board.reachableFields`, `Board.attackableFields`), so it never duplicates a game rule. |
+| **Chain of Responsibility** | `boardComponent.Rule` and its rules; chains `Rule.moveRules`, `Rule.attackRules` | Each rule of `move` and `attack` is its own object. The action is passed along the chain until the first rule reports an error. A new rule, e.g. for terrain, is added to the list without changing `move`. The GUI reuses the same chains to highlight reachable fields and attackable enemies (`reachableFields`, `attackableFields`), so it never duplicates a game rule. |
 | **Humble Object** | `aview.gui.Gui`, `aview.gui.Selection` | UI code is hard to test automatically. `Gui` is kept "humble": it only draws and forwards clicks. All decisions about a click (select, move, attack, deselect) are made by the pure class `Selection`, which is fully unit-tested. |
-| **Factory (Port)** | `BoardInterface.initial`, `BoardInterface.apply`, `ControllerInterface.apply` | Code outside a component must not know which class implements it. The factory in the companion object of the interface is the only place that creates the implementation, so it can be exchanged in one spot. |
+| **Factory (Port)** | `BoardInterface.initial`, `BoardInterface.apply`, `ControllerInterface.apply` | Code outside a component must not know which class implements it. The factory in the companion object of the interface is the only place that creates the implementation, so it can be exchanged in one spot. `BoardInterface.initial` builds through `apply`, so a single line in `apply` decides between `Board` and `VectorBoard`. |
 
 Strategy, State and Chain of Responsibility share the same structure (a trait with several implementations) but differ in purpose: a strategy is **chosen from outside**, a state **chooses its successor itself**, and in a chain **all handlers are asked in turn** until one stops the action.
 
@@ -49,8 +50,8 @@ Strategy, State and Chain of Responsibility share the same structure (a trait wi
 | Monad | Where | Why |
 |---|---|---|
 | `Option` | `Board.troopAt`, `Rule.check`, `GameState.check`, `UndoManager.undoStep`, `Tui.run`, `Selection` | A value may be missing, e.g. no troop on a field, no more input (`StdIn.readLine` returns `null` at the end of the input), no selected field or no action after a click. |
-| `Try` | `Board.attack` | The damage strategy is exchangeable code. If it fails or returns negative damage, the attack is cancelled with `InvalidDamage` instead of crashing the game. |
-| **`Result`** (own) | `model.Result` with `Ok` and `Err`; returned by all game actions in `Board` and `Controller` | Own monad with a good and a bad state, like `Either`. It has `map`, `flatMap` and `filter`, so `Board.attack` is written as a for-comprehension. `Result.fromOption` and `Result.fromTry` connect it to `Option` and `Try`. The monad laws are covered by tests. |
+| `Try` | `BoardBase.attack` | The damage strategy is exchangeable code. If it fails or returns negative damage, the attack is cancelled with `InvalidDamage` instead of crashing the game. |
+| **`Result`** (own) | `model.Result` with `Ok` and `Err`; returned by all game actions in `Board` and `Controller` | Own monad with a good and a bad state, like `Either`. It has `map`, `flatMap` and `filter`, so `BoardBase.attack` is written as a for-comprehension. `Result.fromOption` and `Result.fromTry` connect it to `Option` and `Try`. The monad laws are covered by tests. |
 
 ## Components
 
@@ -68,7 +69,9 @@ flowchart LR
     end
     subgraph boardComponent
         BI(["BoardInterface"])
+        Base["BoardBase"]
         Board["boardBaseImpl.Board"]
+        VBoard["boardVectorImpl.VectorBoard"]
     end
     Main --> CI
     Main --> BI
@@ -78,13 +81,19 @@ flowchart LR
     Gui --> BI
     Controller -. implements .-> CI
     Controller --> BI
-    Board -. implements .-> BI
+    Base -. implements .-> BI
+    Board --> Base
+    VBoard --> Base
 ```
 
 ```text
 model/boardComponent/
 ├── BoardInterface.scala            interface + factory (port)
-└── boardBaseImpl/                  Board, Rule (hidden)
+├── BoardBase.scala                 shared game logic of all boards (hidden)
+├── Rule.scala                      move and attack rules (hidden)
+├── BoardVariations.scala           starting setups, e.g. classic (hidden)
+├── boardBaseImpl/                  Board: troops in a Map (hidden)
+└── boardVectorImpl/                VectorBoard: troops in a grid of Vectors (hidden)
 controller/controllerComponent/
 ├── ControllerInterface.scala       interface + factory (port)
 ├── Event.scala, Input.scala        public types used by the views
@@ -108,10 +117,26 @@ controller/controllerComponent/
 | `reachableFields`, `attackableFields` | `Gui` | yes |
 | `hasTroops` | `GameState` | yes |
 | `troops` | — | no, replaced by `hasTroops` |
-| `isInside`, `positions`, `moveRules`, `attackRules`, `copy` | — | no, internal |
+| `isInside`, `positions`, `place`, `clear`, `copy` | — | no, internal |
+| `Rule.moveRules`, `Rule.attackRules` | — | no, internal |
 | `initial`, constructor | `Main`, tests | no, offered by the factory instead |
 
 `GameState` used to search the board's `troops` map to find out whether the opponent has troops left. This exposed how the board stores its troops. The new method `hasTroops(side)` lets the board answer the question itself, so another implementation can store its troops differently.
+
+### Two board implementations
+
+The board component contains two implementations of `BoardInterface`. They show that the interface does not depend on how a board stores its troops.
+
+| | `Board` (`boardBaseImpl`) | `VectorBoard` (`boardVectorImpl`) |
+|---|---|---|
+| Storage | `Map[Position, Troop]`, only occupied fields | `Vector[Vector[Option[Troop]]]`, one entry per field |
+| `troopAt` | looks up the map | reads `grid(row)(col)`, `None` outside the board |
+| `place`, `clear` | adds or removes a map entry | replaces one field with `updated` |
+| Created by | `Board(cols, rows, troops)` | `VectorBoard.fromTroops(cols, rows, troops)` |
+
+- **Shared logic.** Everything else lives in the trait `BoardBase` (Template Method). The game rules are written against `BoardInterface`, not against a concrete board, so both implementations use exactly the same rules.
+- **Switch.** `BoardInterface.apply` is the only place that names an implementation. Changing this one line switches the whole game to the other board. The rest of the application, including all tests outside the component, stays unchanged.
+- **Starting setups.** The classic setup is stored once in `BoardVariations.classic` as a `BoardSetup` (size and troops). `BoardInterface.initial` passes it to `apply`, so it works with every implementation.
 
 ### Controller interface
 
@@ -121,6 +146,7 @@ controller/controllerComponent/
 
 - Tests of an implementation live in the same package as the implementation and may use its internals.
 - Tests outside a component create boards and controllers only through the factories.
+- **Contract tests.** `BoardContractSpec` is an abstract spec with all board tests. It only uses the methods of `BoardInterface` and receives a function that creates a board. `BoardContractTest` and `VectorBoardContractTest` pass in `Board` and `VectorBoard`, so every test runs against both implementations. A new implementation only needs one more line to be tested completely.
 - With **ScalaMock**, a component can be tested in isolation: `TuiMockSpec` checks the `Tui` against a mocked `ControllerInterface`, `ControllerMockSpec` checks the `Controller` against a mocked `BoardInterface` (see [quality.md](quality.md)).
 
 ## Views and Threading
@@ -149,7 +175,7 @@ The component boundaries are guarded twice:
 
 | ArchUnit rule | What it ensures |
 |---|---|
-| The board component hides its implementation | No class outside `boardComponent` depends on `boardBaseImpl` |
+| The board component hides its implementations | No class outside `boardComponent` depends on `boardBaseImpl` or `boardVectorImpl` |
 | The controller component hides its implementation | No class outside `controllerComponent` depends on `controllerBaseImpl` |
 | The views only know the controller interface | No class in `aview` depends on `controllerBaseImpl` |
 | GUI and TUI are independent | `aview.gui` and `aview.tui` do not depend on each other |
