@@ -4,7 +4,7 @@ trait Observer[E] {
   def update(event: E): Unit
 }
 
-class Observable[E] {
+trait Observable[E] {
   private var subscribers: Vector[Observer[E]] = Vector()
   def add(s: Observer[E]): Unit = subscribers = subscribers :+ s
   def remove(s: Observer[E]): Unit = subscribers = subscribers.filterNot(o => o == s)

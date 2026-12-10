@@ -1,16 +1,18 @@
-package crownfall.controller
+package crownfall.controller.controllerComponent.controllerBaseImpl
 
+import crownfall.controller.controllerComponent.Event
+import crownfall.model.*
+import crownfall.model.boardComponent.BoardInterface
+import crownfall.util.CountingObserver
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
-import crownfall.model.*
-import crownfall.util.CountingObserver
 
 class ControllerSpec extends AnyWordSpec with Matchers:
 
   "A Controller" should {
 
     "start with the given board" in {
-      val board = Board.initial
+      val board = BoardInterface.initial
       val controller = Controller(board)
       controller.board should be(board)
     }
@@ -19,7 +21,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
       val troop = Troop.create(1, Side.One, TroopKind.Knight)
       val start = Position(0, 1)
       val target = Position(0, 2)
-      val board = Board(8, 8, Map(start -> troop))
+      val board = BoardInterface(8, 8, Map(start -> troop))
       val controller = Controller(board)
       controller.move(start, target)
       controller.board.troopAt(target) should be(Some(troop))
@@ -29,7 +31,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
       val troop = Troop.create(1, Side.One, TroopKind.Knight)
       val start = Position(0, 1)
       val target = Position(-1, 1)
-      val board = Board(8, 8, Map(start -> troop))
+      val board = BoardInterface(8, 8, Map(start -> troop))
       val controller = Controller(board)
       controller.move(start, target)
       controller.board should be(board)
@@ -39,7 +41,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
       val troop = Troop.create(1, Side.One, TroopKind.Knight)
       val start = Position(0, 1)
       val target = Position(-1, 1)
-      val board = Board(8, 8, Map(start -> troop))
+      val board = BoardInterface(8, 8, Map(start -> troop))
       val controller = Controller(board)
       val result = controller.move(start, target)
       result.isErr should be(true)
@@ -50,7 +52,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
       val troop = Troop.create(1, Side.One, TroopKind.Knight)
       val start = Position(0, 1)
       val target = Position(0, 2)
-      val board = Board(8, 8, Map(start -> troop))
+      val board = BoardInterface(8, 8, Map(start -> troop))
       val controller = Controller(board)
       controller.add(observer)
       controller.move(start, target)
@@ -62,7 +64,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
       val troop = Troop.create(1, Side.One, TroopKind.Knight)
       val start = Position(0, 1)
       val target = Position(-1, 1)
-      val board = Board(8, 8, Map(start -> troop))
+      val board = BoardInterface(8, 8, Map(start -> troop))
       val controller = Controller(board)
       controller.add(observer)
       controller.move(start, target)

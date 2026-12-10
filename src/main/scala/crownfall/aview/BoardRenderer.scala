@@ -1,6 +1,7 @@
 package crownfall.aview
 
 import crownfall.model.*
+import crownfall.model.boardComponent.BoardInterface
 
 object BoardRenderer:
   def symbol(troop: Troop): String =
@@ -47,7 +48,7 @@ object BoardRenderer:
     case GameError.NothingToRedo => "There is nothing to redo."
     case GameError.InvalidDamage => "The attack caused invalid damage and was cancelled."
 
-  def attackReport(before: Board, after: Board, from: Position, to: Position): String =
+  def attackReport(before: BoardInterface, after: BoardInterface, from: Position, to: Position): String =
     (before.troopAt(from), before.troopAt(to)) match
       case (Some(attacker), Some(defender)) =>
         after.troopAt(to) match

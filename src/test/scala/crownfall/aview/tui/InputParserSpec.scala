@@ -1,6 +1,7 @@
 package crownfall.aview.tui
 
 import crownfall.controller.*
+import crownfall.controller.controllerComponent.Input
 import crownfall.model.*
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec

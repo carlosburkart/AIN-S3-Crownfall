@@ -13,7 +13,7 @@ class ObservableSpec extends AnyWordSpec with Matchers:
   "An Observable" should {
 
     "notify an added observer" in {
-      val observable = Observable[String]()
+      val observable = new Observable[String] {}
       val observer = CountingObserver[String]()
       observable.add(observer)
       observable.notifyObservers("changed")
@@ -21,7 +21,7 @@ class ObservableSpec extends AnyWordSpec with Matchers:
     }
 
     "notify all added observers" in {
-      val observable = Observable[String]()
+      val observable = new Observable[String] {}
       val first = CountingObserver[String]()
       val second = CountingObserver[String]()
       observable.add(first)
@@ -32,7 +32,7 @@ class ObservableSpec extends AnyWordSpec with Matchers:
     }
 
     "not notify a removed observer" in {
-      val observable = Observable[String]()
+      val observable = new Observable[String] {}
       val observer = CountingObserver[String]()
       observable.add(observer)
       observable.remove(observer)
@@ -41,7 +41,7 @@ class ObservableSpec extends AnyWordSpec with Matchers:
     }
 
     "pass the event on to its observers" in {
-      val observable = Observable[String]()
+      val observable = new Observable[String] {}
       val observer = CountingObserver[String]()
       observable.add(observer)
       observable.notifyObservers("first")

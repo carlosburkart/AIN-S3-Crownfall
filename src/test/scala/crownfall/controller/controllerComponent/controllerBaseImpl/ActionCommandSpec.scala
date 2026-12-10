@@ -1,14 +1,15 @@
-package crownfall.controller
+package crownfall.controller.controllerComponent.controllerBaseImpl
 
 import crownfall.model.*
+import crownfall.model.boardComponent.BoardInterface
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
 class ActionCommandSpec extends AnyWordSpec with Matchers:
 
   private val knight = Troop.create(1, Side.One, TroopKind.Knight)
-  private val boardBefore = Board(8, 8, Map(Position(0, 0) -> knight))
-  private val boardAfter  = Board(8, 8, Map(Position(0, 1) -> knight))
+  private val boardBefore = BoardInterface(8, 8, Map(Position(0, 0) -> knight))
+  private val boardAfter  = BoardInterface(8, 8, Map(Position(0, 1) -> knight))
 
   private val beforeSnapshot = Snapshot(boardBefore, Turn(Side.One))
   private val afterSnapshot  = Snapshot(boardAfter, Turn(Side.Two))

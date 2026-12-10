@@ -1,5 +1,7 @@
-package crownfall.model
+package crownfall.model.boardComponent
 
+import crownfall.model.*
+import crownfall.model.boardComponent.boardBaseImpl.Board
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
@@ -14,14 +16,14 @@ class RuleSpec extends AnyWordSpec with Matchers:
   private val emptyBoard = Board(8, 8, Map())
   
   private object MustNotBeAsked extends Rule:
-    def check(board: Board, from: Position, to: Position): Option[GameError] =
+    def check(board: BoardInterface, from: Position, to: Position): Option[GameError] =
       fail("The chain did not stop at the first error")
 
   "The chain" should {
 
     "report no error if every rule is fulfilled" in {
       val board = Board(8, 8, Map(start -> knight))
-      Rule.firstError(Board.moveRules, board, start, Position(3, 4)) should be(None)
+      Rule.firstError(Rule.moveRules, board, start, Position(3, 4)) should be(None)
     }
 
     "report the error of the first rule that fails" in {

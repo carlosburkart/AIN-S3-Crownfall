@@ -1,19 +1,20 @@
 package crownfall.aview.gui
 
 import crownfall.aview.BoardRenderer
-import crownfall.controller.{Controller, Event, Input}
+import crownfall.controller.controllerComponent.{ControllerInterface, Event, Input}
 import crownfall.util.Observer
 import crownfall.model.*
+import crownfall.model.boardComponent.BoardInterface
 import scalafx.application.{JFXApp3, Platform}
 import scalafx.scene.Scene
 import scalafx.scene.layout.{BorderPane, GridPane, HBox}
-import scalafx.scene.control.{Label, Button}
+import scalafx.scene.control.{Button, Label}
 import scalafx.scene.input.MouseEvent
-import scalafx.geometry.{Pos, Insets}
+import scalafx.geometry.{Insets, Pos}
 import scalafx.Includes.*
 
 // $COVERAGE-OFF$
-class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
+class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
 
   private lazy val boardGrid = new GridPane()
   private lazy val sidebar = new Label()
@@ -53,7 +54,7 @@ class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
     drawBoard()
   }
 
-  private def cell(board: Board, pos: Position, reachable: Set[Position], attackable: Set[Position]): Label =
+  private def cell(board: BoardInterface, pos: Position, reachable: Set[Position], attackable: Set[Position]): Label =
     new Label:
       text = board.troopAt(pos).map(BoardRenderer.symbol).getOrElse("")
       prefWidth = 60
@@ -68,7 +69,7 @@ class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
       if attackable.contains(pos) then styleClass += "attackable"
       onMouseClicked = (_: MouseEvent) => handleClick(pos)
 
-  private def flipRow(board: Board, row: Int): Int =
+  private def flipRow(board: BoardInterface, row: Int): Int =
     (board.rows - 1) - row
 
   private def drawBoard(): Unit =
@@ -102,7 +103,7 @@ class Gui(controller: Controller) extends JFXApp3 with Observer[Event]:
       case _                      => ()
   }
 
-  private def showResult(result: Result[Board], onSuccess: Board => String): Unit =
+  private def showResult(result: Result[BoardInterface], onSuccess: BoardInterface => String): Unit =
     status.text = result match
       case Ok(board)  => onSuccess(board)
       case Err(error) => BoardRenderer.errorMessage(error)
