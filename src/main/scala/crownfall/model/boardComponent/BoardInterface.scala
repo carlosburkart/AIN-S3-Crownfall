@@ -2,6 +2,7 @@ package crownfall.model.boardComponent
 
 import crownfall.model.*
 import crownfall.model.boardComponent.boardBaseImpl.Board
+import crownfall.model.boardComponent.boardVectorImpl.VectorBoard
 
 /** The game board: a grid of fields on which troops stand.
  *
@@ -60,12 +61,14 @@ trait BoardInterface:
 /** Port of the board component: the only way to create a board from outside the component. */
 object BoardInterface:
 
-  /** The standard 8 x 8 starting setup, mirrored between both sides. */
-  def initial: BoardInterface = Board.initial
+  /** Creates a board with the classic starting setup. */
+  def initial: BoardInterface =
+    val setup = BoardVariations.classic
+    apply(setup.cols, setup.rows, setup.troops)
 
   /** Creates a board of the given size with the given troops.
    *
    * @throws IllegalArgumentException if the size is not positive or a troop stands outside the board
    */
   def apply(cols: Int, rows: Int, troops: Map[Position, Troop]): BoardInterface =
-    Board(cols, rows, troops)
+    VectorBoard.fromTroops(cols, rows, troops)

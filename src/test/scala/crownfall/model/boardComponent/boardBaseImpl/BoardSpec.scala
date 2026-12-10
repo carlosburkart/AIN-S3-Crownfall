@@ -1,11 +1,20 @@
 package crownfall.model.boardComponent.boardBaseImpl
 
 import crownfall.model.*
+import crownfall.model.boardComponent.BoardInterface
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
 class BoardSpec extends AnyWordSpec with Matchers:
 
+  def troopsOn(board: BoardInterface): Seq[(Position, Troop)] =
+    for
+      col <- 0 until board.cols
+      row <- 0 until board.rows
+      pos = Position(col, row)
+      troop <- board.troopAt(pos)
+    yield (pos, troop)
+    
   "A Board" should {
 
     "recognize positions inside its bounds" in {
@@ -104,16 +113,14 @@ class BoardSpec extends AnyWordSpec with Matchers:
   "The initial board" should {
 
     "have troops on both sides" in {
-      val board = Board.initial
-      val countOne = board.troops.values.count(troop => troop.owner == Side.One)
-      val countTwo = board.troops.values.count(troop => troop.owner == Side.Two)
-      countOne should be > 0
-      countTwo should be > 0
+      val board = BoardInterface.initial
+      board.hasTroops(Side.One) should be(true)
+      board.hasTroops(Side.Two) should be(true)
     }
 
     "be mirrored between both sides" in {
-      val board = Board.initial
-      for (pos, troop) <- board.troops do
+      val board = BoardInterface.initial
+      for (pos, troop) <- troopsOn(board) do
         val mirroredRow = board.rows - (1 + pos.row)
         val mirroredPos = Position(pos.col, mirroredRow)
         val mirrored = board.troopAt(mirroredPos)
@@ -122,8 +129,8 @@ class BoardSpec extends AnyWordSpec with Matchers:
     }
 
     "give every troop a unique id" in {
-      val board = Board.initial
-      val ids = board.troops.values.map(troop => troop.id)
+      val board = BoardInterface.initial
+      val ids = troopsOn(board).map((pos, troop) => troop.id)
       ids.size should be(ids.toSet.size)
     }
   }
