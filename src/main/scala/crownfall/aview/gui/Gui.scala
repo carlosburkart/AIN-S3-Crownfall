@@ -7,18 +7,22 @@ import crownfall.model.*
 import crownfall.model.boardComponent.BoardInterface
 import scalafx.application.{JFXApp3, Platform}
 import scalafx.scene.Scene
-import scalafx.scene.layout.{BorderPane, GridPane, HBox}
+import scalafx.scene.layout.{BorderPane, Pane, HBox}
 import scalafx.scene.control.{Button, Label}
 import scalafx.scene.input.MouseEvent
+import scalafx.scene.image.{Image, ImageView}
 import scalafx.geometry.{Insets, Pos}
 import scalafx.Includes.*
 
 // $COVERAGE-OFF$
 class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
 
-  private lazy val boardGrid = new GridPane()
+  private lazy val projection = IsoProjection(controller.board.cols, controller.board.rows, 2)
+  private lazy val boardPane = new Pane()
   private lazy val sidebar = new Label()
   private lazy val status = new Label()
+  private lazy val landDark = loadImage("/tiles/land_dark.png")
+  private lazy val landLight = loadImage("/tiles/land_light.png")
   private var selection = Selection()
 
   override def start(): Unit =
@@ -26,7 +30,7 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
       title = "Crownfall"
       scene = new Scene:
         root = new BorderPane:
-          center = boardGrid
+          center = boardPane
           right = sidebar
           bottom = status
           top = new HBox:
@@ -54,34 +58,28 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
     drawBoard()
   }
 
-  private def cell(board: BoardInterface, pos: Position, reachable: Set[Position], attackable: Set[Position]): Label =
-    new Label:
-      text = board.troopAt(pos).map(BoardRenderer.symbol).getOrElse("")
-      prefWidth = 60
-      prefHeight = 60
-      alignment = Pos.Center
-      styleClass += "cell"
-      styleClass += (if (pos.col + pos.row) % 2 == 0 then "dark" else "light")
-      board.troopAt(pos).foreach(troop =>
-        styleClass += (if troop.owner == Side.One then "side-one" else "side-two"))
-      if selection.selected.contains(pos) then styleClass += "selected"
-      if reachable.contains(pos) then styleClass += "reachable"
-      if attackable.contains(pos) then styleClass += "attackable"
-      onMouseClicked = (_: MouseEvent) => handleClick(pos)
-
-  private def flipRow(board: BoardInterface, row: Int): Int =
-    (board.rows - 1) - row
-
   private def drawBoard(): Unit =
     val board = controller.board
     val reachable  = selection.selected.map(board.reachableFields).getOrElse(Set.empty)
     val attackable = selection.selected.map(board.attackableFields).getOrElse(Set.empty)
-    boardGrid.children.clear()
+    boardPane.children.clear()
+    val positions =
+      for
+        row <- 0 until board.rows
+        col <- 0 until board.cols
+      yield Position(col, row)
+
+    val sortedPositions = positions.sortBy(pos => projection.toScreen(pos).y)
+
     for
-      row <- 0 until board.rows
-      col <- 0 until board.cols
+      pos <- sortedPositions
     do
-      boardGrid.add(cell(board, Position(col, row), reachable, attackable), col, flipRow(board, row))
+      val img = if (pos.col + pos.row) % 2 == 0 then landDark else landLight
+      val screenPoint = projection.toScreen(pos)
+      val view = new ImageView(img):
+        layoutX = screenPoint.x
+        layoutY = screenPoint.y
+      boardPane.children += view
 
   private def handleClick(pos: Position): Unit =
     val (newSelection, action) = selection.click(controller.board, pos)
@@ -107,4 +105,11 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
     status.text = result match
       case Ok(board)  => onSuccess(board)
       case Err(error) => BoardRenderer.errorMessage(error)
+
+  private def loadImage(path: String): Image = new Image(
+    getClass.getResource(path).toExternalForm,
+    projection.tileSize, projection.tileSize, // width, height
+    true, // keep aspect ratios
+    false // smooth edges -> false = sharp pixels
+  )
 // $COVERAGE-ON$

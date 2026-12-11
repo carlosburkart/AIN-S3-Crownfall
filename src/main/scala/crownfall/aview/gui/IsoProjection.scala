@@ -6,9 +6,9 @@ case class ScreenPoint(x: Double, y: Double)
 
 case class IsoProjection(cols: Int, rows: Int, scale: Int):
 
-  private val tileSize = IsoProjection.BaseTileSize * scale
-  private val halfTile = tileSize / 2
-  private val quarterTile = tileSize / 4
+  val tileSize: Int = IsoProjection.BaseTileSize * scale
+  private val halfTile: Int = tileSize / 2
+  private val quarterTile: Int = tileSize / 4
 
   def toScreen(pos: Position): ScreenPoint =
     val col = pos.col
@@ -18,4 +18,4 @@ case class IsoProjection(cols: Int, rows: Int, scale: Int):
     ScreenPoint(x, y)
 
 object IsoProjection:
-  private val BaseTileSize = 64
+  private val BaseTileSize: Int = 64
