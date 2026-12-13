@@ -5,6 +5,7 @@ import crownfall.controller.controllerComponent.{ControllerInterface, Event, Inp
 import crownfall.util.Observer
 import crownfall.model.*
 import crownfall.model.boardComponent.BoardInterface
+import scala.collection.mutable
 import scalafx.application.{JFXApp3, Platform}
 import scalafx.scene.Scene
 import scalafx.scene.layout.{BorderPane, Pane, HBox}
@@ -23,6 +24,7 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
   private lazy val status = new Label()
   private lazy val landDark = loadImage("/tiles/land_dark.png")
   private lazy val landLight = loadImage("/tiles/land_light.png")
+  private val troopImages = mutable.Map[String, Image]()
   private var selection = Selection()
 
   override def start(): Unit =
@@ -46,6 +48,7 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
             )
         stylesheets += getClass.getResource("/crownfall.css").toExternalForm
       onCloseRequest = _ => controller.quit()
+      BorderPane.setMargin(boardPane, Insets(projection.halfTile, projection.tileSize, 0, projection.tileSize))
     redraw()
 
   def update(event: Event): Unit =
@@ -74,12 +77,14 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
     for
       pos <- sortedPositions
     do
-      val img = if (pos.col + pos.row) % 2 == 0 then landDark else landLight
-      val screenPoint = projection.toScreen(pos)
-      val view = new ImageView(img):
-        layoutX = screenPoint.x
-        layoutY = screenPoint.y
-      boardPane.children += view
+      val imgTile = if (pos.col + pos.row) % 2 == 0 then landDark else landLight
+      val screenPointTile = projection.toScreen(pos)
+      place(imgTile, screenPointTile)
+      board.troopAt(pos).foreach(troop =>
+        val imgTroop = troopImage(troop)
+        val screenPointTroop = projection.troopToScreen(pos)
+        place(imgTroop, screenPointTroop)
+      )
 
   private def handleClick(pos: Position): Unit =
     val (newSelection, action) = selection.click(controller.board, pos)
@@ -112,4 +117,14 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
     true, // keep aspect ratios
     false // smooth edges -> false = sharp pixels
   )
+
+  private def troopImage(troop: Troop): Image =
+    val path = TroopSprite.path(troop, TeamColors())
+    troopImages.getOrElseUpdate(path, loadImage(path))
+
+  private def place(image: Image, point: ScreenPoint): Unit =
+    val view = new ImageView(image):
+      layoutX = point.x
+      layoutY = point.y
+    boardPane.children += view
 // $COVERAGE-ON$
