@@ -19,20 +19,18 @@
     -fx-text-fill: #A3201B;
 }
 
-.selected {
-    -fx-border-color: #F2C94C;
-    -fx-border-width: 4px;
+.highlight {
+    -fx-opacity: 0.65;
 }
 
-.light.reachable {
-    -fx-background-color: #B5D99C;
+.highlight.selected {
+    -fx-fill: #F2C94C;
 }
 
-.dark.reachable {
-    -fx-background-color: #7FA35B;
+.highlight.reachable {
+    -fx-fill: #7FA35B;
 }
 
-.attackable {
-    -fx-border-color: #C0392B;
-    -fx-border-width: 4px;
+.highlight.attackable {
+    -fx-fill: #C0392B;
 }

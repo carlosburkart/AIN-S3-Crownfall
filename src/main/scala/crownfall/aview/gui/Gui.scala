@@ -12,6 +12,8 @@ import scalafx.scene.layout.{BorderPane, Pane, HBox}
 import scalafx.scene.control.{Button, Label}
 import scalafx.scene.input.MouseEvent
 import scalafx.scene.image.{Image, ImageView}
+import scalafx.scene.shape.Polygon
+import scalafx.scene.paint.Color
 import scalafx.geometry.{Insets, Pos}
 import scalafx.Includes.*
 
@@ -82,6 +84,8 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
       val imgTile = if (pos.col + pos.row) % 2 == 0 then landDark else landLight
       val screenPointTile = projection.toScreen(pos)
       place(imgTile, screenPointTile)
+      val highlight = highlightClass(pos, reachable, attackable)
+      highlight.foreach(h => placeHighlight(projection.diamond(pos), h))
       board.troopAt(pos).foreach(troop =>
         val imgTroop = troopImage(troop)
         val screenPointTroop = projection.troopToScreen(pos)
@@ -129,4 +133,18 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
       layoutX = point.x
       layoutY = point.y
     boardPane.children += view
+
+  private def highlightClass(pos: Position, reachable: Set[Position], attackable: Set[Position]): Option[String] =
+    if reachable(pos) then Some("reachable")
+    else if attackable(pos) then Some("attackable")
+    else if selection.selected.contains(pos) then Some("selected")
+    else None
+
+  private def placeHighlight(corners: Seq[ScreenPoint], cssClass: String): Unit =
+    val cornersFlat = corners.flatMap(corner => Seq(corner.x, corner.y))
+    val shape = new Polygon:
+      points ++= cornersFlat.map(d => java.lang.Double.valueOf(d))
+      styleClass += "highlight"
+      styleClass += cssClass
+    boardPane.children += shape
 // $COVERAGE-ON$
