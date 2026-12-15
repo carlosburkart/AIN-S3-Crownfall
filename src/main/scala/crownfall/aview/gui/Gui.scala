@@ -49,6 +49,8 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
         stylesheets += getClass.getResource("/crownfall.css").toExternalForm
       onCloseRequest = _ => controller.quit()
       BorderPane.setMargin(boardPane, Insets(projection.halfTile, projection.tileSize, 0, projection.tileSize))
+      boardPane.onMouseClicked = (event: MouseEvent) =>
+        projection.toBoard(event.x, event.y).foreach(handleClick)
     redraw()
 
   def update(event: Event): Unit =
