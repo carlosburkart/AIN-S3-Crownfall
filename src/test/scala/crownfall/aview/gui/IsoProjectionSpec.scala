@@ -77,3 +77,18 @@ class IsoProjectionSpec extends AnyWordSpec with Matchers:
         projection.toBoard(middle.x, middle.y) should be(Some(pos))
     }
   }
+
+  "A projection asked for the outline of a field" should {
+
+    "return the four corners of the tile surface" in {
+      val a1 = Position(0, 0)
+      val corners = Seq(ScreenPoint(32, 112), ScreenPoint(64, 128), ScreenPoint(32, 144), ScreenPoint(0, 128))
+      projection.diamond(a1) should be(corners)
+    }
+
+    "return the four corners of the tile surface with scale 2" in {
+      val a1 = Position(0, 0)
+      val corners = Seq(ScreenPoint(64, 224), ScreenPoint(128, 256), ScreenPoint(64, 288), ScreenPoint(0, 256))
+      projectionX2.diamond(a1) should be(corners)
+    }
+  }
