@@ -36,10 +36,14 @@ class IsoProjectionSpec extends AnyWordSpec with Matchers:
       projectionX2.toScreen(h1) should be(ScreenPoint(448, 448))
     }
 
-    "select the correct position if clicked in the center" in {
+    "place a troop with its feet on the center of its tile" in {
       val a1 = Position(0, 0)
-      val middle = ScreenPoint(32, 128)
-      projection.toBoard(middle.x, middle.y) should be(Some(a1))
+      projection.troopToScreen(a1) should be(ScreenPoint(0, 80))
+    }
+
+    "place a troop with its feet on the center of its tile with scale 2" in {
+      val a1 = Position(0, 0)
+      projectionX2.troopToScreen(a1) should be(ScreenPoint(0, 160))
     }
   }
 
@@ -50,23 +54,23 @@ class IsoProjectionSpec extends AnyWordSpec with Matchers:
       val middle = ScreenPoint(32, 128)
       projection.toBoard(middle.x, middle.y) should be(Some(a1))
     }
-    
+
     "find the field in the far right corner" in {
       val h8 = Position(7, 7)
       val middle = ScreenPoint(480, 128)
       projection.toBoard(middle.x, middle.y) should be(Some(h8))
     }
-    
+
     "find no field for a click beside the board" in {
       val outside = ScreenPoint(0, 0)
       projection.toBoard(outside.x, outside.y) should be(None)
     }
-    
+
     "find the same field again for every tile center" in {
-      for 
+      for
         col <- 0 until projection.cols
         row <- 0 until projection.rows
-      do 
+      do
         val pos = Position(col, row)
         val scrP = projection.toScreen(pos)
         val middle = ScreenPoint(scrP.x + 32, scrP.y + 16)
