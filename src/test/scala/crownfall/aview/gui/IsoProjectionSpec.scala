@@ -38,12 +38,12 @@ class IsoProjectionSpec extends AnyWordSpec with Matchers:
 
     "place a troop with its feet on the center of its tile" in {
       val a1 = Position(0, 0)
-      projection.troopToScreen(a1) should be(ScreenPoint(0, 80))
+      projection.spriteToScreen(a1) should be(ScreenPoint(0, 80))
     }
 
     "place a troop with its feet on the center of its tile with scale 2" in {
       val a1 = Position(0, 0)
-      projectionX2.troopToScreen(a1) should be(ScreenPoint(0, 160))
+      projectionX2.spriteToScreen(a1) should be(ScreenPoint(0, 160))
     }
   }
 

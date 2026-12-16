@@ -26,6 +26,10 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
   private lazy val status = new Label()
   private lazy val landDark = loadImage("/tiles/land_dark.png")
   private lazy val landLight = loadImage("/tiles/land_light.png")
+  private lazy val attackableOverlay = loadImage("/overlays/highlight_attackable.png")
+  private lazy val reachableOverlay = loadImage("/overlays/highlight_reachable.png")
+  private lazy val selectedOverlay = loadImage("/overlays/highlight_selected.png")
+  private lazy val shadowTroop = loadImage("/overlays/troop_shadow.png")
   private val troopImages = mutable.Map[String, Image]()
   private var selection = Selection()
 
@@ -88,7 +92,7 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
       highlight.foreach(h => placeHighlight(projection.diamond(pos), h))
       board.troopAt(pos).foreach(troop =>
         val imgTroop = troopImage(troop)
-        val screenPointTroop = projection.troopToScreen(pos)
+        val screenPointTroop = projection.spriteToScreen(pos)
         place(imgTroop, screenPointTroop)
       )
 

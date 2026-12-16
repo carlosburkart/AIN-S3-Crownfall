@@ -39,7 +39,7 @@ case class IsoProjection(cols: Int, rows: Int, scale: Int):
     val left = ScreenPoint(upperLeftCorner.x, upperLeftCorner.y + quarterTile)
     Seq(top, right, bottom, left)
 
-  def troopToScreen(pos: Position): ScreenPoint =
+  def spriteToScreen(pos: Position): ScreenPoint =
     val tile = toScreen(pos)
     ScreenPoint(tile.x, tile.y - halfTile)
 
