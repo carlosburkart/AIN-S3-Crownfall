@@ -1,5 +1,6 @@
 package crownfall.aview.tui
 
+import com.google.inject.Inject
 import crownfall.aview.BoardRenderer
 import crownfall.controller.controllerComponent.{ControllerInterface, Event, Input}
 import crownfall.util.Observer
@@ -9,7 +10,7 @@ import crownfall.model.boardComponent.BoardInterface
 import scala.annotation.tailrec
 import scala.io.StdIn
 
-class Tui(controller: ControllerInterface, renderer: Renderer = ColorRenderer()) extends Observer[Event]:
+class Tui @Inject() (controller: ControllerInterface, renderer: Renderer) extends Observer[Event]:
   // $COVERAGE-OFF$
   def update(event: Event): Unit =
     event match
