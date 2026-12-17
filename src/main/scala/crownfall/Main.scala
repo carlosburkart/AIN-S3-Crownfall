@@ -8,8 +8,8 @@ import crownfall.controller.controllerComponent.ControllerInterface
 import net.codingwell.scalaguice.InjectorExtensions.*
 
 // $COVERAGE-OFF$
-@main def hello(): Unit =
-  val injector = Guice.createInjector(new CrownfallModule())
+@main def hello(args: String*): Unit =
+  val injector = Guice.createInjector(new CrownfallModule(Settings.fromArgs(args)))
 
   println()
   println("---------------------")
