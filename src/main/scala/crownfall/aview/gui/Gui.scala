@@ -1,5 +1,6 @@
 package crownfall.aview.gui
 
+import com.google.inject.Inject
 import crownfall.aview.BoardRenderer
 import crownfall.controller.controllerComponent.{ControllerInterface, Event, Input}
 import crownfall.model.*
@@ -17,7 +18,7 @@ import scalafx.scene.layout.{BorderPane, HBox, Pane}
 import scala.collection.mutable
 
 // $COVERAGE-OFF$
-class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
+class Gui @Inject() (controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
 
   private lazy val projection = IsoProjection(controller.board.cols, controller.board.rows, 2)
   private lazy val boardPane = new Pane()

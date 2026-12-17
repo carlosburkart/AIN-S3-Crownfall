@@ -31,7 +31,7 @@ class ControllerAttackSpec extends AnyWordSpec with Matchers:
     }
 
     "use RatioDamage if no strategy is given" in {
-      val controller = Controller(board)
+      val controller = Controller(board, RatioDamage)
       controller.attack(archerPos, enemyPos)
       controller.board.troopAt(enemyPos).map(t => t.hp) should be(Some(7)) // 6 * 5 / 10 = 3
     }
