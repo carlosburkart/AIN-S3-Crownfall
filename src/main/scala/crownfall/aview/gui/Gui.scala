@@ -2,20 +2,19 @@ package crownfall.aview.gui
 
 import crownfall.aview.BoardRenderer
 import crownfall.controller.controllerComponent.{ControllerInterface, Event, Input}
-import crownfall.util.Observer
 import crownfall.model.*
 import crownfall.model.boardComponent.BoardInterface
-import scala.collection.mutable
-import scalafx.application.{JFXApp3, Platform}
-import scalafx.scene.Scene
-import scalafx.scene.layout.{BorderPane, Pane, HBox}
-import scalafx.scene.control.{Button, Label}
-import scalafx.scene.input.MouseEvent
-import scalafx.scene.image.{Image, ImageView}
-import scalafx.scene.shape.Polygon
-import scalafx.scene.paint.Color
-import scalafx.geometry.{Insets, Pos}
+import crownfall.util.Observer
 import scalafx.Includes.*
+import scalafx.application.{JFXApp3, Platform}
+import scalafx.geometry.Insets
+import scalafx.scene.Scene
+import scalafx.scene.control.{Button, Label}
+import scalafx.scene.image.{Image, ImageView}
+import scalafx.scene.input.MouseEvent
+import scalafx.scene.layout.{BorderPane, HBox, Pane}
+
+import scala.collection.mutable
 
 // $COVERAGE-OFF$
 class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
@@ -29,7 +28,7 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
   private lazy val attackableOverlay = loadImage("/overlays/highlight_attackable.png")
   private lazy val reachableOverlay = loadImage("/overlays/highlight_reachable.png")
   private lazy val selectedOverlay = loadImage("/overlays/highlight_selected.png")
-  private lazy val shadowTroop = loadImage("/overlays/troop_shadow.png")
+  private lazy val troopShadow = loadImage("/overlays/troop_shadow.png")
   private val troopImages = mutable.Map[String, Image]()
   private var selection = Selection()
 
@@ -88,11 +87,12 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
       val imgTile = if (pos.col + pos.row) % 2 == 0 then landDark else landLight
       val screenPointTile = projection.toScreen(pos)
       place(imgTile, screenPointTile)
-      val highlight = highlightClass(pos, reachable, attackable)
-      highlight.foreach(h => placeHighlight(projection.diamond(pos), h))
+      val highlight = highlightImage(pos, reachable, attackable)
+      highlight.foreach(h => place(h, projection.spriteToScreen(pos)))
       board.troopAt(pos).foreach(troop =>
         val imgTroop = troopImage(troop)
         val screenPointTroop = projection.spriteToScreen(pos)
+        place(troopShadow, screenPointTroop)
         place(imgTroop, screenPointTroop)
       )
 
@@ -138,17 +138,9 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
       layoutY = point.y
     boardPane.children += view
 
-  private def highlightClass(pos: Position, reachable: Set[Position], attackable: Set[Position]): Option[String] =
-    if reachable(pos) then Some("reachable")
-    else if attackable(pos) then Some("attackable")
-    else if selection.selected.contains(pos) then Some("selected")
+  private def highlightImage(pos: Position, reachable: Set[Position], attackable: Set[Position]): Option[Image] =
+    if reachable(pos) then Some(reachableOverlay)
+    else if attackable(pos) then Some(attackableOverlay)
+    else if selection.selected.contains(pos) then Some(selectedOverlay)
     else None
-
-  private def placeHighlight(corners: Seq[ScreenPoint], cssClass: String): Unit =
-    val cornersFlat = corners.flatMap(corner => Seq(corner.x, corner.y))
-    val shape = new Polygon:
-      points ++= cornersFlat.map(d => java.lang.Double.valueOf(d))
-      styleClass += "highlight"
-      styleClass += cssClass
-    boardPane.children += shape
 // $COVERAGE-ON$

@@ -18,19 +18,3 @@
 .side-two {
     -fx-text-fill: #A3201B;
 }
-
-.highlight {
-    -fx-opacity: 0.65;
-}
-
-.highlight.selected {
-    -fx-fill: #F2C94C;
-}
-
-.highlight.reachable {
-    -fx-fill: #7FA35B;
-}
-
-.highlight.attackable {
-    -fx-fill: #C0392B;
-}
