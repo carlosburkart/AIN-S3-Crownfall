@@ -13,7 +13,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
 
     "start with the given board" in {
       val board = BoardInterface.initial
-      val controller = Controller(board)
+      val controller = Controller(board, RatioDamage)
       controller.board should be(board)
     }
 
@@ -22,7 +22,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
       val start = Position(0, 1)
       val target = Position(0, 2)
       val board = BoardInterface(8, 8, Map(start -> troop))
-      val controller = Controller(board)
+      val controller = Controller(board, RatioDamage)
       controller.move(start, target)
       controller.board.troopAt(target) should be(Some(troop))
     }
@@ -32,7 +32,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
       val start = Position(0, 1)
       val target = Position(-1, 1)
       val board = BoardInterface(8, 8, Map(start -> troop))
-      val controller = Controller(board)
+      val controller = Controller(board, RatioDamage)
       controller.move(start, target)
       controller.board should be(board)
     }
@@ -42,7 +42,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
       val start = Position(0, 1)
       val target = Position(-1, 1)
       val board = BoardInterface(8, 8, Map(start -> troop))
-      val controller = Controller(board)
+      val controller = Controller(board, RatioDamage)
       val result = controller.move(start, target)
       result.isErr should be(true)
     }
@@ -53,7 +53,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
       val start = Position(0, 1)
       val target = Position(0, 2)
       val board = BoardInterface(8, 8, Map(start -> troop))
-      val controller = Controller(board)
+      val controller = Controller(board, RatioDamage)
       controller.add(observer)
       controller.move(start, target)
       observer.count should be(1)
@@ -65,7 +65,7 @@ class ControllerSpec extends AnyWordSpec with Matchers:
       val start = Position(0, 1)
       val target = Position(-1, 1)
       val board = BoardInterface(8, 8, Map(start -> troop))
-      val controller = Controller(board)
+      val controller = Controller(board, RatioDamage)
       controller.add(observer)
       controller.move(start, target)
       observer.count should be(0)

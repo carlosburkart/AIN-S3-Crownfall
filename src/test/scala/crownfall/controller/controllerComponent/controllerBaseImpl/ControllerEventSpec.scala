@@ -18,7 +18,7 @@ class ControllerEventSpec extends AnyWordSpec with Matchers:
 
     "send BoardChanged after a valid move" in {
       val observer = CountingObserver[Event]()
-      val controller = Controller(board)
+      val controller = Controller(board, RatioDamage)
       controller.add(observer)
       controller.move(knightPos, Position(0, 2))
       observer.events should be(List(Event.BoardChanged))
@@ -26,7 +26,7 @@ class ControllerEventSpec extends AnyWordSpec with Matchers:
 
     "send BoardChanged after undo and redo" in {
       val observer = CountingObserver[Event]()
-      val controller = Controller(board)
+      val controller = Controller(board, RatioDamage)
       controller.move(knightPos, Position(0, 2))
       controller.add(observer)
       controller.undo()
@@ -37,7 +37,7 @@ class ControllerEventSpec extends AnyWordSpec with Matchers:
     "send Quit to all observers when the game is quit" in {
       val first = CountingObserver[Event]()
       val second = CountingObserver[Event]()
-      val controller = Controller(board)
+      val controller = Controller(board, RatioDamage)
       controller.add(first)
       controller.add(second)
       controller.quit()

@@ -19,21 +19,21 @@ class ControllerUndoSpec extends AnyWordSpec with Matchers:
   "A Controller" should {
 
     "undo a move" in {
-      val controller = Controller(startBoard)
+      val controller = Controller(startBoard, RatioDamage)
       controller.move(knightPos, Position(0, 2))
       controller.undo() should be(Ok(startBoard))
       controller.board should be(startBoard)
     }
 
     "give the turn back after an undo" in {
-      val controller = Controller(startBoard)
+      val controller = Controller(startBoard, RatioDamage)
       controller.move(knightPos, Position(0, 2))
       controller.undo()
       controller.state should be(Turn(Side.One))
     }
 
     "redo an undone move" in {
-      val controller = Controller(startBoard)
+      val controller = Controller(startBoard, RatioDamage)
       controller.move(knightPos, Position(0, 2))
       val afterMove = controller.board
       controller.undo()
@@ -45,7 +45,7 @@ class ControllerUndoSpec extends AnyWordSpec with Matchers:
       val archer = Troop.create(3, Side.One, TroopKind.Archer)
       val lastEnemy = Troop.create(4, Side.Two, TroopKind.Mage) // 4 hp, RatioDamage: 6 * 5 / 6 = 5
       val board = BoardInterface(8, 8, Map(Position(0, 1) -> archer, Position(0, 3) -> lastEnemy))
-      val controller = Controller(board)
+      val controller = Controller(board, RatioDamage)
       controller.attack(Position(0, 1), Position(0, 3))
       controller.state should be(GameOver(Side.One))
       controller.undo()
@@ -54,21 +54,21 @@ class ControllerUndoSpec extends AnyWordSpec with Matchers:
     }
 
     "report that there is nothing to undo at the start" in {
-      Controller(startBoard).undo() should be(Err(GameError.NothingToUndo))
+      Controller(startBoard, RatioDamage).undo() should be(Err(GameError.NothingToUndo))
     }
 
     "report that there is nothing to redo at the start" in {
-      Controller(startBoard).redo() should be(Err(GameError.NothingToRedo))
+      Controller(startBoard, RatioDamage).redo() should be(Err(GameError.NothingToRedo))
     }
 
     "not remember an action that failed" in {
-      val controller = Controller(startBoard)
+      val controller = Controller(startBoard, RatioDamage)
       controller.move(knightPos, Position(-1, 1))
       controller.undo() should be(Err(GameError.NothingToUndo))
     }
 
     "forget the undone actions after a new action" in {
-      val controller = Controller(startBoard)
+      val controller = Controller(startBoard, RatioDamage)
       controller.move(knightPos, Position(0, 2))
       controller.undo()
       controller.move(knightPos, Position(1, 2))
@@ -77,7 +77,7 @@ class ControllerUndoSpec extends AnyWordSpec with Matchers:
 
     "notify observers after undo and redo" in {
       val observer = CountingObserver[Event]()
-      val controller = Controller(startBoard)
+      val controller = Controller(startBoard, RatioDamage)
       controller.move(knightPos, Position(0, 2))
       controller.add(observer)
       controller.undo()
@@ -87,7 +87,7 @@ class ControllerUndoSpec extends AnyWordSpec with Matchers:
 
     "not notify observers if there is nothing to undo or redo" in {
       val observer = CountingObserver[Event]()
-      val controller = Controller(startBoard)
+      val controller = Controller(startBoard, RatioDamage)
       controller.add(observer)
       controller.undo()
       controller.redo()
@@ -95,14 +95,14 @@ class ControllerUndoSpec extends AnyWordSpec with Matchers:
     }
 
     "list the actions with side and fields" in {
-      val controller = Controller(startBoard)
+      val controller = Controller(startBoard, RatioDamage)
       controller.move(knightPos, Position(0, 2))
       controller.move(enemyPos, Position(7, 6))
       controller.history should be(List("Side One: move A2 -> A3", "Side Two: move H8 -> H7"))
     }
 
     "remove an undone action from the history" in {
-      val controller = Controller(startBoard)
+      val controller = Controller(startBoard, RatioDamage)
       controller.move(knightPos, Position(0, 2))
       controller.undo()
       controller.history should be(Nil)

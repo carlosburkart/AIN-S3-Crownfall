@@ -64,5 +64,5 @@ object ControllerInterface:
    *
    * @param strategy the damage formula used for all attacks
    */
-  def apply(board: BoardInterface, strategy: DamageStrategy = RatioDamage): ControllerInterface =
+  def apply(board: BoardInterface, strategy: DamageStrategy): ControllerInterface =
     Controller(board, strategy)

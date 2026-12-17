@@ -15,6 +15,7 @@ lazy val root = project
     libraryDependencies += "com.tngtech.archunit" % "archunit" % "1.5.1" % Test,
     libraryDependencies += "org.scalafx" %% "scalafx" % "23.0.1-R34",
     libraryDependencies += "org.scalamock" %% "scalamock-scalatest" % "7.6.3" % Test,
+    libraryDependencies += "net.codingwell" %% "scala-guice" % "7.0.0",
 
     // Game entry point
     Compile / mainClass := Some("crownfall.hello"),
