@@ -23,7 +23,7 @@ jobs:
           cache: sbt
 
       - name: sbt einrichten
-        uses: sbt/setup-sbt@7e114eae4f32ec3f93c851c2793376a77f384409 # v1.5.15
+        uses: sbt/setup-sbt@95665340d6dfc3a033181b5434050fc8f64a0fa3 # v1.6.0
 
       - name: Stryker
         run: sbt stryker
