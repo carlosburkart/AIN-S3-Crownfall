@@ -16,19 +16,19 @@ class TuiMockSpec extends AnyWordSpec with Matchers with MockFactory:
         .returns(Err(GameError.OutOfRange)) // result doesn't matter
         .once()
 
-      Tui(controller).processInput("move A2 A3")
+      Tui(controller, ColorRenderer()).processInput("move A2 A3")
     }
 
     "call quit on the controller" in {
       val controller = mock[ControllerInterface]
       (() => controller.quit()).expects().once()
-      val result = Tui(controller).processInput("quit")
+      val result = Tui(controller, ColorRenderer()).processInput("quit")
       result should be(false)
     }
 
     "not call the controller for an unknown command" in {
       val controller = mock[ControllerInterface]
-      val result = Tui(controller).processInput("invalid")
+      val result = Tui(controller, ColorRenderer()).processInput("invalid")
       result should be(true)
     }
   }

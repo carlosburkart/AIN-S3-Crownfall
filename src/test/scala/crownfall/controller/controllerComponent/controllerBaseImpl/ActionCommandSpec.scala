@@ -17,13 +17,13 @@ class ActionCommandSpec extends AnyWordSpec with Matchers:
   "An ActionCommand" should {
 
     "set the situation after the action when it is executed" in {
-      val controller = Controller(boardBefore)
+      val controller = Controller(boardBefore, RatioDamage)
       ActionCommand(controller, beforeSnapshot, afterSnapshot).doStep()
       controller.snapshot should be(afterSnapshot)
     }
 
     "set the situation before the action when it is undone" in {
-      val controller = Controller(boardBefore)
+      val controller = Controller(boardBefore, RatioDamage)
       val command = ActionCommand(controller, beforeSnapshot, afterSnapshot)
       command.doStep()
       command.undoStep()
@@ -31,7 +31,7 @@ class ActionCommandSpec extends AnyWordSpec with Matchers:
     }
 
     "set the situation after the action again when it is redone" in {
-      val controller = Controller(boardBefore)
+      val controller = Controller(boardBefore, RatioDamage)
       val command = ActionCommand(controller, beforeSnapshot, afterSnapshot)
       command.doStep()
       command.undoStep()

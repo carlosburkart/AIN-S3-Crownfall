@@ -17,7 +17,7 @@ class ControllerMockSpec extends AnyWordSpec with Matchers with MockFactory:
       val board = mock[BoardInterface]
       board.troopAt.expects(from).returns(Some(troop)).anyNumberOfTimes()
       board.move.expects(from, to).returns(Err(GameError.OutOfBounds)).once()
-      val controller = Controller(board)
+      val controller = Controller(board, RatioDamage)
 
       val moveResult = controller.move(from, to)
       moveResult should be(Err(GameError.OutOfBounds))

@@ -1,21 +1,24 @@
 package crownfall
 
-import crownfall.aview.tui.{ColorRenderer, Tui}
+import com.google.inject.Guice
+import crownfall.aview.tui.Tui
 import crownfall.aview.gui.Gui
 import crownfall.controller.controllerComponent.Event
 import crownfall.controller.controllerComponent.ControllerInterface
-import crownfall.model.*
-import crownfall.model.boardComponent.BoardInterface
+import net.codingwell.scalaguice.InjectorExtensions.*
 
 // $COVERAGE-OFF$
-@main def hello(): Unit =
+@main def hello(args: String*): Unit =
+  val injector = Guice.createInjector(new CrownfallModule(Settings.fromArgs(args)))
+
   println()
   println("---------------------")
   println("Welcome to Crownfall!")
   println("---------------------")
-  val controller = ControllerInterface(BoardInterface.initial, RatioDamage)
-  val tui = Tui(controller, ColorRenderer())
-  val gui = Gui(controller)
+
+  val controller = injector.instance[ControllerInterface]
+  val tui = injector.instance[Tui]
+  val gui = injector.instance[Gui]
   controller.add(tui)
   controller.add(gui)
   tui.update(Event.BoardChanged)

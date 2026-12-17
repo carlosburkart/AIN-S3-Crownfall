@@ -37,6 +37,19 @@ sbt run
 
 This opens the game window and keeps the console active. Both can be used at the same time.
 
+### Start Options
+
+| Option | Effect |
+|---|---|
+| `--plain` | Shows the board in the console without colors |
+| `--true-damage` | Uses the alternative damage formula: the damage equals the attack, defense is ignored |
+
+With sbt, put the options inside the quotes:
+
+```bash
+sbt "run --plain --true-damage"
+```
+
 ### Download and Run
 
 Crownfall can also be started without installing sbt.
@@ -51,6 +64,8 @@ Start the game with:
 ```bash
 java -jar crownfall.jar
 ```
+
+The start options work the same way, e.g. `java -jar crownfall.jar --plain`.
 
 The JAR contains the application and its required Scala dependencies.
 
@@ -80,8 +95,8 @@ The JAR contains the application and its required Scala dependencies.
 | `M` / `m` | Mage |
 | `.` | Empty field |
 
-Uppercase letters (blue) belong to side One, lowercase letters (red) to side Two.
-The game window shows the same board with the same colors.
+In the console, uppercase letters (blue) belong to side One, lowercase letters (red) to side Two.
+The game window shows the board as isometric pixel art: side One is white and stands at the bottom, side Two is red.
 
 ### Troop Stats
 
@@ -95,8 +110,8 @@ The game window shows the same board with the same colors.
 
 | Action | How |
 |---|---|
-| Select a troop | Click it (the field gets a golden frame) |
-| See possible actions | After selecting, reachable fields turn green and attackable enemies get a red frame |
+| Select a troop | Click the field it stands on (the field is highlighted in white) |
+| See possible actions | After selecting, reachable fields show a white dot and attackable enemies are highlighted in red |
 | Move | Select a troop, then click an empty field |
 | Attack | Select a troop, then click an enemy troop |
 | Switch selection | Click another own troop |
@@ -172,7 +187,8 @@ Afterwards, the last action can still be undone with `undo` or the Undo button.
 | Turns and win condition | Done |
 | Undo, redo and history | Done |
 | Graphical user interface (ScalaFX), playable together with the TUI | Done |
-| Pixel art tiles | Planned |
+| Isometric pixel art graphics | Done |
+| Start options (`--plain`, `--true-damage`) | Done |
 | Terrain | Planned |
 | Buildings to train and upgrade troops | Planned |
 
@@ -194,6 +210,8 @@ which is enforced by the compiler and by ArchUnit rules.
 
 The board component has two implementations (`Board` and `VectorBoard`). One line in the factory decides which one the game uses.
 
+The components are wired with **dependency injection** (Google Guice with scala-guice). A module in the root package binds every interface to an implementation, and `Main` gets all components from the injector. The start options only change this module, not the components.
+
 ```text
 src/main/scala/crownfall/
 ├── model/                          Game data and rules (immutable)
@@ -210,10 +228,12 @@ src/main/scala/crownfall/
 │   ├── tui/                        Text user interface: rendering, input parsing, game loop
 │   └── gui/                        Graphical user interface (ScalaFX): board, click handling
 ├── util/                           Generic building blocks (observer pattern)
-└── Main.scala                      Creates and connects all components
+├── Settings.scala                  Start options from the command line
+├── CrownfallModule.scala           Dependency injection: which implementation belongs to which interface
+└── Main.scala                      Creates the injector and starts both views
 ```
 
-The styles of the game window are defined in `src/main/resources/crownfall.css`.
+The images of the game window (tiles, troops and overlays) and its styles are stored in `src/main/resources`.
 
 More information: [Architecture Documentation](docs/architecture.md)
 
@@ -236,7 +256,7 @@ The CI pipeline includes:
 
 The drawing code of the window (`Gui`) is excluded from coverage and mutation testing. The click logic is extracted into `Selection` and fully covered by unit tests.
 
-Thanks to the component interfaces, the `Tui` and the `Controller` are also tested in isolation with ScalaMock mocks. Both board implementations run through the same contract tests.
+Thanks to the component interfaces, the `Tui` and the `Controller` are also tested in isolation with ScalaMock mocks. Both board implementations run through the same contract tests. The dependency injection module is tested as well, including a test that replaces single bindings.
 
 SonarQube analysis and Coveralls reporting are executed only on Ubuntu to avoid duplicate reports.
 

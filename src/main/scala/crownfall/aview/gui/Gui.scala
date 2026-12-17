@@ -1,24 +1,36 @@
 package crownfall.aview.gui
 
+import com.google.inject.Inject
 import crownfall.aview.BoardRenderer
 import crownfall.controller.controllerComponent.{ControllerInterface, Event, Input}
-import crownfall.util.Observer
 import crownfall.model.*
 import crownfall.model.boardComponent.BoardInterface
-import scalafx.application.{JFXApp3, Platform}
-import scalafx.scene.Scene
-import scalafx.scene.layout.{BorderPane, GridPane, HBox}
-import scalafx.scene.control.{Button, Label}
-import scalafx.scene.input.MouseEvent
-import scalafx.geometry.{Insets, Pos}
+import crownfall.util.Observer
 import scalafx.Includes.*
+import scalafx.application.{JFXApp3, Platform}
+import scalafx.geometry.Insets
+import scalafx.scene.Scene
+import scalafx.scene.control.{Button, Label}
+import scalafx.scene.image.{Image, ImageView}
+import scalafx.scene.input.MouseEvent
+import scalafx.scene.layout.{BorderPane, HBox, Pane}
+
+import scala.collection.mutable
 
 // $COVERAGE-OFF$
-class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
+class Gui @Inject() (controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
 
-  private lazy val boardGrid = new GridPane()
+  private lazy val projection = IsoProjection(controller.board.cols, controller.board.rows, 2)
+  private lazy val boardPane = new Pane()
   private lazy val sidebar = new Label()
   private lazy val status = new Label()
+  private lazy val landDark = loadImage("/tiles/land_dark.png")
+  private lazy val landLight = loadImage("/tiles/land_light.png")
+  private lazy val attackableOverlay = loadImage("/overlays/highlight_attackable.png")
+  private lazy val reachableOverlay = loadImage("/overlays/highlight_reachable.png")
+  private lazy val selectedOverlay = loadImage("/overlays/highlight_selected.png")
+  private lazy val troopShadow = loadImage("/overlays/troop_shadow.png")
+  private val troopImages = mutable.Map[String, Image]()
   private var selection = Selection()
 
   override def start(): Unit =
@@ -26,7 +38,7 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
       title = "Crownfall"
       scene = new Scene:
         root = new BorderPane:
-          center = boardGrid
+          center = boardPane
           right = sidebar
           bottom = status
           top = new HBox:
@@ -42,6 +54,9 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
             )
         stylesheets += getClass.getResource("/crownfall.css").toExternalForm
       onCloseRequest = _ => controller.quit()
+      BorderPane.setMargin(boardPane, Insets(projection.halfTile, projection.tileSize, 0, projection.tileSize))
+      boardPane.onMouseClicked = (event: MouseEvent) =>
+        projection.toBoard(event.x, event.y).foreach(handleClick)
     redraw()
 
   def update(event: Event): Unit =
@@ -54,34 +69,33 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
     drawBoard()
   }
 
-  private def cell(board: BoardInterface, pos: Position, reachable: Set[Position], attackable: Set[Position]): Label =
-    new Label:
-      text = board.troopAt(pos).map(BoardRenderer.symbol).getOrElse("")
-      prefWidth = 60
-      prefHeight = 60
-      alignment = Pos.Center
-      styleClass += "cell"
-      styleClass += (if (pos.col + pos.row) % 2 == 0 then "dark" else "light")
-      board.troopAt(pos).foreach(troop =>
-        styleClass += (if troop.owner == Side.One then "side-one" else "side-two"))
-      if selection.selected.contains(pos) then styleClass += "selected"
-      if reachable.contains(pos) then styleClass += "reachable"
-      if attackable.contains(pos) then styleClass += "attackable"
-      onMouseClicked = (_: MouseEvent) => handleClick(pos)
-
-  private def flipRow(board: BoardInterface, row: Int): Int =
-    (board.rows - 1) - row
-
   private def drawBoard(): Unit =
     val board = controller.board
     val reachable  = selection.selected.map(board.reachableFields).getOrElse(Set.empty)
     val attackable = selection.selected.map(board.attackableFields).getOrElse(Set.empty)
-    boardGrid.children.clear()
+    boardPane.children.clear()
+    val positions =
+      for
+        row <- 0 until board.rows
+        col <- 0 until board.cols
+      yield Position(col, row)
+
+    val sortedPositions = positions.sortBy(pos => projection.toScreen(pos).y)
+
     for
-      row <- 0 until board.rows
-      col <- 0 until board.cols
+      pos <- sortedPositions
     do
-      boardGrid.add(cell(board, Position(col, row), reachable, attackable), col, flipRow(board, row))
+      val imgTile = if (pos.col + pos.row) % 2 == 0 then landDark else landLight
+      val screenPointTile = projection.toScreen(pos)
+      place(imgTile, screenPointTile)
+      val highlight = highlightImage(pos, reachable, attackable)
+      highlight.foreach(h => place(h, projection.spriteToScreen(pos)))
+      board.troopAt(pos).foreach(troop =>
+        val imgTroop = troopImage(troop)
+        val screenPointTroop = projection.spriteToScreen(pos)
+        place(troopShadow, screenPointTroop)
+        place(imgTroop, screenPointTroop)
+      )
 
   private def handleClick(pos: Position): Unit =
     val (newSelection, action) = selection.click(controller.board, pos)
@@ -107,4 +121,27 @@ class Gui(controller: ControllerInterface) extends JFXApp3 with Observer[Event]:
     status.text = result match
       case Ok(board)  => onSuccess(board)
       case Err(error) => BoardRenderer.errorMessage(error)
+
+  private def loadImage(path: String): Image = new Image(
+    getClass.getResource(path).toExternalForm,
+    projection.tileSize, projection.tileSize, // width, height
+    true, // keep aspect ratios
+    false // smooth edges -> false = sharp pixels
+  )
+
+  private def troopImage(troop: Troop): Image =
+    val path = TroopSprite.path(troop, TeamColors())
+    troopImages.getOrElseUpdate(path, loadImage(path))
+
+  private def place(image: Image, point: ScreenPoint): Unit =
+    val view = new ImageView(image):
+      layoutX = point.x
+      layoutY = point.y
+    boardPane.children += view
+
+  private def highlightImage(pos: Position, reachable: Set[Position], attackable: Set[Position]): Option[Image] =
+    if reachable(pos) then Some(reachableOverlay)
+    else if attackable(pos) then Some(attackableOverlay)
+    else if selection.selected.contains(pos) then Some(selectedOverlay)
+    else None
 // $COVERAGE-ON$
