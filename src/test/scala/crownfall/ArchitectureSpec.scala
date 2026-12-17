@@ -6,6 +6,7 @@ import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses
 import com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
+import com.google.inject.{Guice, Injector}
 
 class ArchitectureSpec extends AnyWordSpec with Matchers:
 
@@ -120,6 +121,16 @@ class ArchitectureSpec extends AnyWordSpec with Matchers:
       slices()
         .matching("crownfall.*.(*Component)..")
         .should().beFreeOfCycles()
+        .check(classes)
+    }
+  }
+
+  "The composition root" should {
+
+    "be the only place that asks the injector for objects" in {
+      noClasses()
+        .that().resideOutsideOfPackage("crownfall")
+        .should().dependOnClassesThat().belongToAnyOf(classOf[Guice], classOf[Injector])
         .check(classes)
     }
   }
